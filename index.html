@@ -12,6 +12,28 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div id="onboarding" class="onboarding-backdrop" hidden>
+    <form id="onboardingForm" class="onboarding-card">
+      <div class="brand onboarding-brand"><div class="brand-icon">✦</div><div><b>FIT<span>AI</span></b><small>YOUR PERSONAL AI COACH</small></div></div>
+      <p class="eyebrow">İLK QURAŞDIRMA · 1/2</p>
+      <h1>Məqsədin nədir?</h1>
+      <p class="muted">Sənə uyğun məşq və qidalanma planı hazırlamaq üçün məlumatlarını daxil et.</p>
+      <div class="goal-choice">
+        <label><input type="radio" name="goal" value="fat" checked><span><b>Arıqlamaq</b><small>Yağ faizini azaltmaq</small></span><strong>↓</strong></label>
+        <label><input type="radio" name="goal" value="muscle"><span><b>Bədən yığmaq</b><small>Əzələ kütləsini artırmaq</small></span><strong>↗</strong></label>
+        <label><input type="radio" name="goal" value="recomp"><span><b>Formada qalmaq</b><small>Əzələ və yağ balansı</small></span><strong>◎</strong></label>
+      </div>
+      <div class="form-grid">
+        <label>Yaş<input id="startAge" type="number" min="18" max="100" value="23" required></label>
+        <label>Cins<select id="startGender"><option value="male">Kişi</option><option value="female">Qadın</option></select></label>
+        <label>Boy (sm)<input id="startHeight" type="number" min="130" max="230" value="178" required></label>
+        <label>Çəki (kq)<input id="startWeight" type="number" min="35" max="250" step="0.1" value="75" required></label>
+      </div>
+      <label class="onboarding-activity">Gündəlik aktivlik<select id="startActivity"><option value="1.2">Az aktiv · oturaq həyat</option><option value="1.375" selected>Orta · həftədə 1–3 məşq</option><option value="1.55">Aktiv · həftədə 3–5 məşq</option><option value="1.725">Çox aktiv · həftədə 6–7 məşq</option></select></label>
+      <button class="primary full">Mənim planımı hazırla <span>→</span></button>
+      <p class="footnote">Kalori göstəriciləri təxmini hesablanır. Xüsusi tibbi vəziyyət, hamiləlik və ya qidalanma pozuntusu olduqda mütəxəssis məsləhəti vacibdir.</p>
+    </form>
+  </div>
   <main class="app">
     <header class="topbar">
       <div class="brand"><div class="brand-icon">✦</div><div><b>FIT<span>AI</span></b><small>YOUR PERSONAL AI COACH</small></div></div>
@@ -31,9 +53,9 @@
       </article>
       <h3>Gündəlik göstəricilər</h3>
       <div class="grid">
-        <article class="metric"><div class="metric-icon orange">ϟ</div><b>1,240 <small>/ 2,400</small></b><p>Kalori (nümunə)</p><div class="bar"><i style="width:52%"></i></div></article>
-        <article class="metric"><div class="metric-icon green">◆</div><b>82 <small>/ 150 g</small></b><p>Protein (nümunə)</p><div class="bar"><i style="width:55%"></i></div></article>
-        <article class="metric"><div class="metric-icon blue">◉</div><b id="waterCount">3 / 8</b><p>Su stəkanı</p><div class="water-actions"><button id="waterMinus">−</button><button id="waterPlus">+ Su əlavə et</button></div></article>
+        <article class="metric"><div class="metric-icon orange">ϟ</div><b id="homeCalories">0 <small>/ 0</small></b><p>Gündəlik kalori hədəfi</p><div class="bar"><i id="homeCalorieBar" style="width:0%"></i></div></article>
+        <article class="metric"><div class="metric-icon green">◆</div><b id="homeProtein">0 <small>/ 0 g</small></b><p>Protein hədəfi</p><div class="bar"><i id="homeProteinBar" style="width:0%"></i></div></article>
+        <article class="metric"><div class="metric-icon blue">◉</div><b id="waterCount">0 / 0 L</b><p>Gündəlik su hədəfi</p><div class="water-actions"><button id="waterMinus">−250 ml</button><button id="waterPlus">+250 ml</button></div></article>
         <article class="metric"><div class="metric-icon green">⚖</div><b id="homeWeight">75 kg</b><p>Son qeyd edilən çəki</p></article>
       </div>
       <p class="footnote">* Kalori və qida rəqəmləri hazırda nümunə məlumatlarıdır.</p>
@@ -54,15 +76,42 @@
     </section>
 
     <section id="nutrition" class="screen">
-      <p class="eyebrow">GÜNLÜK İZLƏMƏ</p><h1>Qidalanma</h1><p class="muted">Məqsədinə uyğun qidalanmanı planlaşdır.</p>
-      <article class="calorie-card"><small>GÜNLÜK KALORİ · NÜMUNƏ</small><strong>1,240 <em>/ 2,400 kcal</em></strong><div class="bar"><i style="width:52%"></i></div></article>
-      <div class="macro-grid"><div><b>82 g</b><small>Protein</small></div><div><b>140 g</b><small>Karbohidrat</small></div><div><b>42 g</b><small>Yağ</small></div></div>
-      <h3>Bugünkü menyu</h3>
-      <div class="meal"><div><b>Səhər yeməyi</b><small>Yumurta, yulaf, banan</small></div><strong>420 kcal</strong></div>
-      <div class="meal"><div><b>Nahar</b><small>Toyuq, düyü, tərəvəz</small></div><strong>560 kcal</strong></div>
-      <div class="meal"><div><b>Ara yemək</b><small>Qatıq, qoz</small></div><strong>260 kcal</strong></div>
-      <div class="meal"><div><b>Şam yeməyi</b><small>Balıq, kartof, salat</small></div><strong>460 kcal</strong></div>
-      <p class="footnote">Bu menyu nümunədir, tibbi və ya fərdi diet planı deyil.</p>
+      <p class="eyebrow">ŞƏXSİ QİDALANMA SİSTEMİ</p><h1>Qidalanma</h1><p class="muted" id="nutritionGoalText">Məqsədinə uyğun gündəlik kalori və makro hədəflərin.</p>
+      <article class="calorie-card nutrition-calorie">
+        <div class="calorie-head"><small>GÜNLÜK KALORİ HƏDƏFİ</small><span class="tag" id="calorieMethod">TƏXMİNİ HESAB</span></div>
+        <strong><span id="dailyCalorieTarget">—</span> <em>kcal / gün</em></strong>
+        <div class="calorie-breakdown"><span>İstirahət kalorisi (BMR): <b id="bmrValue">—</b></span><span>Gündəlik sərfiyyat (TDEE): <b id="tdeeValue">—</b></span></div>
+        <div class="bar"><i id="nutritionCalorieBar" style="width:0%"></i></div>
+        <small id="calorieAdvice">Profil məlumatlarını daxil et.</small>
+      </article>
+      <div class="macro-grid nutrition-macros">
+        <div><b id="proteinTarget">—</b><small>Protein / gün</small><div class="mini-track"><i id="proteinTrack"></i></div></div>
+        <div><b id="carbTarget">—</b><small>Karbohidrat / gün</small><div class="mini-track"><i id="carbTrack"></i></div></div>
+        <div><b id="fatTarget">—</b><small>Yağ / gün</small><div class="mini-track"><i id="fatTrack"></i></div></div>
+      </div>
+      <div class="water-panel">
+        <div class="water-top"><div><span class="tag">HYDRATION TRACKER</span><h3>Su balansın</h3><p class="muted">Gün ərzində su qəbulunu izlə.</p></div><div class="water-drop">💧</div></div>
+        <div class="water-gauge"><div class="water-gauge-inner"><strong id="waterLitres">0.0 L</strong><small id="waterGoalText">/ 0.0 L hədəf</small><span id="waterPercent">0%</span></div></div>
+        <div class="water-progress"><i id="waterProgressBar"></i></div>
+        <div class="water-actions-large"><button data-water="250">+250 ml</button><button data-water="500">+500 ml</button><button data-water="750">+750 ml</button></div>
+        <div class="water-bottom"><span id="waterRemaining">Hədəfə 0 ml qalıb</span><button id="resetWater">Sıfırla</button></div>
+        <p class="water-tip">💡 Su ehtiyacı hava, aktivlik və sağlamlıq vəziyyətinə görə dəyişir. Susuzluq hissini və məşq zamanı maye itkisini nəzərə al.</p>
+      </div>
+      <div class="diet-planner">
+        <div class="section-heading"><h3>Gündəlik menyun</h3><span class="tag" id="menuGoalBadge">ŞƏXSİ PLAN</span></div>
+        <div id="dailyMenu"></div>
+        <button class="primary full" id="makeDietPlan">✦ Menyunu yenilə</button>
+      </div>
+      <article class="photo-analyzer">
+        <div class="tag">✦ FOOD PHOTO SCANNER</div><h3>Yeməyin şəklini yüklə</h3>
+        <p class="muted">Şəkli seç, porsiyanı qeyd et və qida analizini hazırla.</p>
+        <label class="upload-zone" for="foodPhoto"><span class="upload-symbol">＋</span><b>Şəkil seç və ya çək</b><small>JPG, PNG, HEIC · kamera və qalereya</small><input id="foodPhoto" type="file" accept="image/*" capture="environment"></label>
+        <img id="foodPreview" class="food-preview" alt="Yüklənmiş yemək şəkli" hidden>
+        <label class="food-label">Yeməyin adı / tərkibi<input id="foodDescription" type="text" placeholder="Məsələn: toyuq, düyü və salat"></label>
+        <label class="food-label">Porsiya miqdarı<input id="foodPortion" type="text" placeholder="Məsələn: 1 boşqab, 350 q"></label>
+        <button class="primary full" id="analyzeFood" disabled>✦ Qida analizini hazırla</button>
+        <div id="foodAnalysis" class="analysis-result" aria-live="polite">Real AI şəkil analizi server bağlantısı tələb edir.</div>
+      </article>
     </section>
 
     <section id="coach" class="screen">
@@ -84,9 +133,9 @@
         <label>Yaş<input id="age" type="number" min="13" max="100" value="23" required></label>
         <label>Boy (sm)<input id="height" type="number" min="100" max="230" value="178" required></label>
         <label>Çəki (kq)<input id="weight" type="number" min="30" max="300" step="0.1" value="75" required></label>
-        <label>Cins<select id="gender"><option>Kişi</option><option>Qadın</option><option>Digər / qeyd etmək istəmirəm</option></select></label>
-        <label>Aktivlik səviyyəsi<select id="activity"><option>Aşağı</option><option selected>Orta</option><option>Yüksək</option></select></label>
-        <label>Əsas məqsəd<select id="goal"><option value="muscle">Əzələ artırmaq</option><option value="fat">Yağ azaltmaq</option><option value="recomp">Əzələ artırmaq və yağ azaltmaq</option></select></label>
+        <label>Cins<select id="gender"><option value="male">Kişi</option><option value="female">Qadın</option><option value="male">Digər / qeyd etmək istəmirəm</option></select></label>
+        <label>Aktivlik səviyyəsi<select id="activity"><option value="1.2">Aşağı</option><option value="1.375" selected>Orta</option><option value="1.55">Yüksək</option><option value="1.725">Çox yüksək</option></select></label>
+        <label>Əsas məqsəd<select id="goal"><option value="fat">Arıqlamaq</option><option value="muscle">Bədən yığmaq</option><option value="recomp">Formada qalmaq</option></select></label>
         <button class="primary full">Məlumatları yadda saxla</button>
       </form>
       <p class="footnote">Məlumatlar bu cihazın brauzer yaddaşında saxlanılır. Tibbi qərarlar üçün istifadə edilməməlidir.</p>
