@@ -40,12 +40,17 @@
     </section>
 
     <section id="workout" class="screen">
-      <p class="eyebrow">BUGÜNKÜ PROQRAM</p><h1>Məşq planı</h1><p class="muted">Sinə və triceps · Təxmini 55 dəqiqə</p>
-      <div class="workout-banner"><span>STRENGTH</span><b>Güclü başla.<br>Ardıcıl davam et.</b></div>
-      <div class="section-heading"><h3>Hərəkətlər</h3><span class="tag" id="workoutProgress">0/4 tamamlandı</span></div>
-      <div id="exerciseList"></div>
-      <button class="primary full" id="finishWorkout">Məşqi tamamla</button>
-      <p class="footnote">Ağrı hiss etdikdə hərəkəti dayandır. Çəkini texnikanı pozmadan seç.</p>
+      <p class="eyebrow">FƏRDİ MƏŞQ PROQRAMI</p><h1>Məşq planı</h1>
+      <p class="muted">Əzələ qruplarına bölünmüş güc məşqləri və kardio günləri.</p>
+      <div class="training-goal"><span class="tag">SPLIT TRAINING</span><h3>Həftəlik məşq bölgüsü</h3><small>Hədəf: əzələ inkişafı + dözümlülük</small></div>
+      <div class="week-strip" id="weekStrip">
+        <button class="day-chip active" data-day="0"><b>B.e</b><small>Sinə</small></button><button class="day-chip" data-day="1"><b>Ç.a</b><small>Kürək</small></button><button class="day-chip" data-day="2"><b>Ç</b><small>Kardio</small></button><button class="day-chip" data-day="3"><b>C.a</b><small>Çiyin</small></button><button class="day-chip" data-day="4"><b>C</b><small>Qol</small></button><button class="day-chip" data-day="5"><b>Ş</b><small>Ayaq</small></button><button class="day-chip" data-day="6"><b>B</b><small>Bərpa</small></button>
+      </div>
+      <div class="workout-day-heading"><div><p class="eyebrow" id="workoutDayLabel">1-Cİ GÜN · PUSH</p><h2 id="workoutDayTitle">Sinə + triceps</h2><p id="workoutDayDesc" class="muted">Sinə və arxa qol əzələləri</p></div><span class="tag" id="workoutDayType">GÜC</span></div>
+      <div class="workout-summary" id="workoutSummary"></div>
+      <div id="exerciseList"></div><div class="cardio-note" id="cardioNote" hidden></div>
+      <button class="primary full" id="finishWorkout">Günün məşqini tamamla</button>
+      <p class="footnote">Ağır çəkilərdə texnika və təhlükəsizlik əsasdır. Ağrı, başgicəllənmə və ya qeyri-adi narahatlıq olarsa məşqi dayandır.</p>
     </section>
 
     <section id="nutrition" class="screen">

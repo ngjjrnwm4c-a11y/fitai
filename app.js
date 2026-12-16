@@ -1,16 +1,32 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const exercises=[["Bench Press","4 set × 10 təkrar","Sinə"],["Incline Dumbbell Press","3 set × 12 təkrar","Üst sinə"],["Cable Fly","3 set × 12 təkrar","Sinə"],["Triceps Pushdown","3 set × 12 təkrar","Triceps"]];
-let checked=JSON.parse(localStorage.getItem("fitai-checks")||"[]");
-let water=Number(localStorage.getItem("fitai-water")||3);
-function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2100)}
-function renderExercises(){const list=$("#exerciseList");list.innerHTML="";exercises.forEach((e,i)=>{const row=document.createElement("label");row.className="exercise";row.innerHTML=`<div class="num">${String(i+1).padStart(2,"0")}</div><div><b>${e[0]}</b><small>${e[2]} · ${e[1]}</small></div><input type="checkbox" ${checked.includes(i)?"checked":""} aria-label="${e[0]} tamamlandı">`;row.querySelector("input").addEventListener("change",ev=>{checked=ev.target.checked?[...checked,i]:checked.filter(x=>x!==i);localStorage.setItem("fitai-checks",JSON.stringify(checked));updateProgress()});list.append(row)});updateProgress()}
-function updateProgress(){$("#workoutProgress").textContent=`${checked.length}/${exercises.length} tamamlandı`}
+const workoutDays=[
+{label:"1-Cİ GÜN · PUSH",title:"Sinə + triceps",desc:"Sinə və arxa qol əzələləri",type:"GÜC",summary:["⏱ 60–70 dəq","▣ 5 hərəkət","↗ Orta-yüksək"],items:[["Bench Press","4 set × 6–10 təkrar","Sinə"],["Incline Dumbbell Press","3 set × 8–12 təkrar","Üst sinə"],["Chest Press Machine","3 set × 10–12 təkrar","Sinə"],["Cable Fly","3 set × 12–15 təkrar","Sinə"],["Triceps Pushdown","3 set × 10–12 təkrar","Triceps"]]},
+{label:"2-Cİ GÜN · PULL",title:"Kürək + biceps",desc:"Kürək və ön qol əzələləri",type:"GÜC",summary:["⏱ 60–70 dəq","▣ 5 hərəkət","↗ Orta-yüksək"],items:[["Lat Pulldown","4 set × 8–12 təkrar","Kürək"],["Seated Cable Row","3 set × 8–12 təkrar","Kürək"],["Chest-Supported Row","3 set × 10–12 təkrar","Kürək"],["Face Pull","3 set × 12–15 təkrar","Arxa çiyin"],["Dumbbell Curl","3 set × 10–12 təkrar","Biceps"]]},
+{label:"3-CÜ GÜN · CARDIO",title:"Kardio + qarın",desc:"Ürək-damar dözümlülüyü və core",type:"KARDİO",summary:["⏱ 30–45 dəq","▣ 4 blok","↗ Aşağı-orta"],items:[["Sürətli yeriş / treadmill","20–30 dəq · rahat temp","Kardio"],["Velotrenajor","8–10 dəq rahat temp","Kardio"],["Plank","3 set × 20–40 san","Core"],["Dead Bug","3 set × 10 hər tərəf","Core"]],note:"Kardio günündə özünü tükətmə. Başlanğıcda yeriş və velotrenajor kimi aşağı təsirli seçimlər et; müddət və tempi tədricən artır."},
+{label:"4-CÜ GÜN · SHOULDERS",title:"Çiyin + trapez",desc:"Ön, yan və arxa deltoidlər",type:"GÜC",summary:["⏱ 50–60 dəq","▣ 4 hərəkət","↗ Orta"],items:[["Seated Shoulder Press","3 set × 8–10 təkrar","Çiyin"],["Dumbbell Lateral Raise","3 set × 12–15 təkrar","Yan çiyin"],["Reverse Pec Deck","3 set × 12–15 təkrar","Arxa çiyin"],["Dumbbell Shrug","3 set × 10–12 təkrar","Trapez"]]},
+{label:"5-Cİ GÜN · ARMS",title:"Biceps + triceps",desc:"Ön və arxa qol əzələləri",type:"GÜC",summary:["⏱ 45–55 dəq","▣ 4 hərəkət","↗ Orta"],items:[["EZ-Bar Curl","3 set × 8–12 təkrar","Biceps"],["Hammer Curl","3 set × 10–12 təkrar","Brachialis"],["Cable Triceps Extension","3 set × 10–12 təkrar","Triceps"],["Overhead Triceps Extension","2–3 set × 12 təkrar","Triceps"]]},
+{label:"6-CI GÜN · LEGS",title:"Ayaq + baldır",desc:"Quadriceps, hamstring, glute və baldır",type:"GÜC",summary:["⏱ 60–70 dəq","▣ 5 hərəkət","↗ Orta-yüksək"],items:[["Leg Press","4 set × 8–12 təkrar","Quadriceps"],["Goblet Squat","3 set × 8–10 təkrar","Ayaq"],["Romanian Deadlift","3 set × 8–10 təkrar","Arxa bud"],["Leg Curl","3 set × 10–12 təkrar","Hamstring"],["Standing Calf Raise","3 set × 12–15 təkrar","Baldır"]]},
+{label:"7-Cİ GÜN · RECOVERY",title:"İstirahət + bərpa",desc:"Yüngül hərəkət və elastiklik",type:"BƏRPA",summary:["⏱ 20–30 dəq","▣ Aktiv bərpa","↗ Aşağı"],items:[["Rahat gəzinti","15–20 dəq · istəyə bağlı","Aktiv bərpa"],["Yüngül mobilizasiya","5–10 dəq · ağrısız diapazon","Elastiklik"]],note:"İstirahət əzələ inkişafının bir hissəsidir. Yorğunluq və ağrı varsa tam istirahət et."}
+];
+let selectedWorkoutDay=0;
+let checked=JSON.parse(localStorage.getItem("fitai-checks-by-day")||"{}");
+function updateProgress(){const done=(checked[selectedWorkoutDay]||[]).length;const total=workoutDays[selectedWorkoutDay].items.length;const summary=$("#workoutSummary");if(summary)summary.dataset.progress=`${done}/${total} tamamlandı`;}
+function renderExercises(){
+ const day=workoutDays[selectedWorkoutDay];
+ $("#workoutDayLabel").textContent=day.label;$("#workoutDayTitle").textContent=day.title;$("#workoutDayDesc").textContent=day.desc;$("#workoutDayType").textContent=day.type;
+ $("#workoutSummary").innerHTML=day.summary.map(x=>`<span>${x}</span>`).join("");
+ const list=$("#exerciseList");list.innerHTML="";const done=checked[selectedWorkoutDay]||[];
+ day.items.forEach((e,i)=>{const row=document.createElement("label");row.className="exercise";row.innerHTML=`<div class="num">${String(i+1).padStart(2,"0")}</div><div><b>${e[0]}</b><small>${e[2]} · ${e[1]}</small></div><input type="checkbox" ${done.includes(i)?"checked":""} aria-label="${e[0]} tamamlandı">`;row.querySelector("input").addEventListener("change",ev=>{const current=checked[selectedWorkoutDay]||[];checked[selectedWorkoutDay]=ev.target.checked?[...current,i]:current.filter(x=>x!==i);localStorage.setItem("fitai-checks-by-day",JSON.stringify(checked));updateProgress()});list.append(row)});
+ const note=$("#cardioNote");if(day.note){note.hidden=false;note.textContent=day.note}else{note.hidden=true;note.textContent=""}updateProgress();
+}
+$$("[data-day]").forEach(b=>b.addEventListener("click",()=>{selectedWorkoutDay=Number(b.dataset.day);$$("[data-day]").forEach(x=>x.classList.toggle("active",x===b));renderExercises()}));
+renderExercises();
 function showTab(id){$$(".screen").forEach(s=>s.classList.toggle("active",s.id===id));$$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));window.scrollTo({top:0,behavior:"smooth"})}
 $$("[data-tab]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
 $$("[data-go]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.go)));
 function updateWater(){water=Math.max(0,Math.min(8,water));$("#waterCount").textContent=`${water} / 8`;localStorage.setItem("fitai-water",water)}
 $("#waterPlus").addEventListener("click",()=>{water++;updateWater()});$("#waterMinus").addEventListener("click",()=>{water--;updateWater()});
-$("#finishWorkout").addEventListener("click",()=>{if(checked.length===0){toast("Əvvəl hərəkətləri tamamla.");return}toast(checked.length===4?"Məşq tamamlandı! 💪":"İrəliləyiş yadda saxlanıldı.");});
+$("#finishWorkout").addEventListener("click",()=>{const done=(checked[selectedWorkoutDay]||[]).length;const total=workoutDays[selectedWorkoutDay].items.length;if(done===0){toast("Əvvəl hərəkətləri tamamla.");return}toast(done===total?"Günün məşqi tamamlandı! 💪":"İrəliləyiş yadda saxlanıldı.");});
 const advice={
 "əzələ":"Əzələ artırmaq üçün davamlı güc məşqi, kifayət qədər protein, yuxu və uyğun enerji qəbulu vacibdir. Həftədə 3-4 gün əsas əzələ qruplarını işlətməklə başlaya bilərsən. Yükü tədricən artır və texnikanı qoru.",
 "protein":"Protein ehtiyacı bədən çəkisi, məşq intensivliyi və sağlamlıq vəziyyətindən asılıdır. Əzələ inkişafı üçün məşq edən sağlam böyüklərdə çox vaxt gündə 1.4-2.0 q/kq aralığı istifadə olunur. Bu ümumi məlumatdır, fərdi tibbi tövsiyə deyil.",

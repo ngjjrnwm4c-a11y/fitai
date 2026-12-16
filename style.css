@@ -18,3 +18,9 @@
 
 .creator-credit{padding:34px 8px 18px;margin-top:28px;text-align:center;color:#718071;font-size:10px;letter-spacing:2px;font-weight:600}
 .creator-credit strong{color:#b6f36b;font-weight:800}
+
+.training-goal{background:linear-gradient(135deg,#1b2b1d,#111a14);border:1px solid #304532;border-radius:17px;padding:16px;margin:18px 0}.training-goal h3{margin:12px 0 5px}.training-goal small{color:var(--muted)}
+.week-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:15px 0 22px}.day-chip{min-width:0;border:1px solid #2c392f;background:#141c17;color:#aebbad;border-radius:11px;padding:9px 2px;display:flex;flex-direction:column;align-items:center;gap:5px}.day-chip b{font-size:11px}.day-chip small{font-size:9px}.day-chip.active{background:#b6f36b;color:#10170c;border-color:#b6f36b;font-weight:800}
+.workout-day-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.workout-day-heading h2{font-size:22px;margin:4px 0}.workout-day-heading .muted{font-size:12px;margin:0}
+.workout-summary{display:flex;flex-wrap:wrap;gap:7px;margin:13px 0}.workout-summary span{font-size:10px;color:#c3d0c3;background:#1b281e;border:1px solid #2b3a2e;border-radius:30px;padding:7px 9px}
+.cardio-note{background:#17251a;border:1px solid #496b35;border-radius:13px;padding:13px;color:#c9d8c7;font-size:12px;line-height:1.55;margin:13px 0}
