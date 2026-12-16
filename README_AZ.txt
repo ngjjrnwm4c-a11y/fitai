@@ -43,3 +43,10 @@ IPHONE-A QURAŞDIRMA
 QEYD
 PWA quraşdırmaq üçün sayt HTTPS üzərindən açılmalıdır. GitHub Pages bunu pulsuz təmin edir.
 App Store-a yükləmək üçün Apple Developer hesabı və ayrıca yayım prosesi tələb olunur.
+
+YENI V5:
+- İlk açılışda məqsəd soruşulur: arıqlamaq, bədən yığmaq, formada qalmaq.
+- Yaş, cins, boy, çəki və aktivliyə görə Mifflin-St Jeor BMR və TDEE təxmini hesablanır.
+- Məqsədə uyğun kalori və makro hədəfləri, menyu nümunəsi.
+- Su izləyicisi ml ilə işləyir, 250/500/750 ml əlavə etmə və çəkiyə əsaslanan təxmini hədəf.
+- Arıqlama üçün ayrıca full-body/kardio həftəsi, əzələ artırma üçün split proqramı.
