@@ -1,0 +1,25 @@
+{
+  "name": "FITAI - Personal Fitness Coach",
+  "short_name": "FITAI",
+  "description": "Şəxsi fitness, məşq və qidalanma izləmə tətbiqi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090d0b",
+  "theme_color": "#090d0b",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

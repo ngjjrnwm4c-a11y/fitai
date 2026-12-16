@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090d0b">
+  <meta name="description" content="FITAI - şəxsi fitness və məşq izləmə tətbiqi">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <title>FITAI · Personal Coach</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand"><div class="brand-icon">✦</div><div><b>FIT<span>AI</span></b><small>YOUR PERSONAL AI COACH</small></div></div>
+      <div class="status">● DEMO</div>
+    </header>
+
+    <section id="home" class="screen active">
+      <p class="eyebrow" id="today"></p>
+      <h1>Günün mübarək! 👋</h1>
+      <p class="muted">Bu gün hədəflərinə doğru bir addım da at.</p>
+      <article class="hero">
+        <div class="tag">✦ AI DAILY PLAN</div>
+        <h2 id="planTitle">Sinə + triceps</h2>
+        <p>Əzələ inkişafı üçün planlaşdırılmış məşq.</p>
+        <div class="stats"><div><b>55 dəq</b><small>Müddət</small></div><div><b>6</b><small>Hərəkət</small></div><div><b>320</b><small>Kcal*</small></div></div>
+        <button class="primary" data-go="workout">Məşqə başla <span>→</span></button>
+      </article>
+      <h3>Gündəlik göstəricilər</h3>
+      <div class="grid">
+        <article class="metric"><div class="metric-icon orange">ϟ</div><b>1,240 <small>/ 2,400</small></b><p>Kalori (nümunə)</p><div class="bar"><i style="width:52%"></i></div></article>
+        <article class="metric"><div class="metric-icon green">◆</div><b>82 <small>/ 150 g</small></b><p>Protein (nümunə)</p><div class="bar"><i style="width:55%"></i></div></article>
+        <article class="metric"><div class="metric-icon blue">◉</div><b id="waterCount">3 / 8</b><p>Su stəkanı</p><div class="water-actions"><button id="waterMinus">−</button><button id="waterPlus">+ Su əlavə et</button></div></article>
+        <article class="metric"><div class="metric-icon green">⚖</div><b id="homeWeight">75 kg</b><p>Son qeyd edilən çəki</p></article>
+      </div>
+      <p class="footnote">* Kalori və qida rəqəmləri hazırda nümunə məlumatlarıdır.</p>
+    </section>
+
+    <section id="workout" class="screen">
+      <p class="eyebrow">BUGÜNKÜ PROQRAM</p><h1>Məşq planı</h1><p class="muted">Sinə və triceps · Təxmini 55 dəqiqə</p>
+      <div class="workout-banner"><span>STRENGTH</span><b>Güclü başla.<br>Ardıcıl davam et.</b></div>
+      <div class="section-heading"><h3>Hərəkətlər</h3><span class="tag" id="workoutProgress">0/4 tamamlandı</span></div>
+      <div id="exerciseList"></div>
+      <button class="primary full" id="finishWorkout">Məşqi tamamla</button>
+      <p class="footnote">Ağrı hiss etdikdə hərəkəti dayandır. Çəkini texnikanı pozmadan seç.</p>
+    </section>
+
+    <section id="nutrition" class="screen">
+      <p class="eyebrow">GÜNLÜK İZLƏMƏ</p><h1>Qidalanma</h1><p class="muted">Məqsədinə uyğun qidalanmanı planlaşdır.</p>
+      <article class="calorie-card"><small>GÜNLÜK KALORİ · NÜMUNƏ</small><strong>1,240 <em>/ 2,400 kcal</em></strong><div class="bar"><i style="width:52%"></i></div></article>
+      <div class="macro-grid"><div><b>82 g</b><small>Protein</small></div><div><b>140 g</b><small>Karbohidrat</small></div><div><b>42 g</b><small>Yağ</small></div></div>
+      <h3>Bugünkü menyu</h3>
+      <div class="meal"><div><b>Səhər yeməyi</b><small>Yumurta, yulaf, banan</small></div><strong>420 kcal</strong></div>
+      <div class="meal"><div><b>Nahar</b><small>Toyuq, düyü, tərəvəz</small></div><strong>560 kcal</strong></div>
+      <div class="meal"><div><b>Ara yemək</b><small>Qatıq, qoz</small></div><strong>260 kcal</strong></div>
+      <div class="meal"><div><b>Şam yeməyi</b><small>Balıq, kartof, salat</small></div><strong>460 kcal</strong></div>
+      <p class="footnote">Bu menyu nümunədir, tibbi və ya fərdi diet planı deyil.</p>
+    </section>
+
+    <section id="coach" class="screen">
+      <p class="eyebrow">ŞƏXSİ KÖMƏKÇİ</p><h1>FITAI Coach</h1>
+      <div class="coach-intro"><div class="coach-avatar">✦</div><div><b>AI məşqçi</b><small>Hazırda lokal demo rejimi</small></div></div>
+      <div class="chat" id="chat"><div class="bubble bot">Salam! Mən FITAI məşqçisiyəm. Məqsədini seç, sənə uyğun başlanğıc tövsiyələri verim.</div></div>
+      <div class="quick-prompts">
+        <button data-prompt="Mənə əzələ artırma proqramı hazırla">Əzələ artırma planı</button>
+        <button data-prompt="Gündəlik protein ehtiyacımı izah et">Protein ehtiyacı</button>
+        <button data-prompt="Yağ azaltmaq üçün nə etməliyəm?">Yağ azaltmaq</button>
+      </div>
+      <form id="chatForm" class="chat-form"><input id="chatInput" placeholder="Mesajını yaz..." autocomplete="off"><button aria-label="Göndər">↑</button></form>
+      <p class="footnote">AI API qoşulmayıb. Cavablar prototip daxilində əvvəlcədən hazırlanmışdır; real AI üçün ayrıca backend və API açarı tələb olunur.</p>
+    </section>
+
+    <section id="profile" class="screen">
+      <p class="eyebrow">FƏRDİ PARAMETRLƏR</p><h1>Profilim</h1>
+      <form id="profileForm" class="profile-card">
+        <label>Yaş<input id="age" type="number" min="13" max="100" value="23" required></label>
+        <label>Boy (sm)<input id="height" type="number" min="100" max="230" value="178" required></label>
+        <label>Çəki (kq)<input id="weight" type="number" min="30" max="300" step="0.1" value="75" required></label>
+        <label>Cins<select id="gender"><option>Kişi</option><option>Qadın</option><option>Digər / qeyd etmək istəmirəm</option></select></label>
+        <label>Aktivlik səviyyəsi<select id="activity"><option>Aşağı</option><option selected>Orta</option><option>Yüksək</option></select></label>
+        <label>Əsas məqsəd<select id="goal"><option value="muscle">Əzələ artırmaq</option><option value="fat">Yağ azaltmaq</option><option value="recomp">Əzələ artırmaq və yağ azaltmaq</option></select></label>
+        <button class="primary full">Məlumatları yadda saxla</button>
+      </form>
+      <p class="footnote">Məlumatlar bu cihazın brauzer yaddaşında saxlanılır. Tibbi qərarlar üçün istifadə edilməməlidir.</p>
+    </section>
+
+    <footer class="creator-credit">CREATED BY <strong>SADIQ B.</strong></footer>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="home"><span>⌂</span>Əsas</button>
+      <button class="nav-item" data-tab="workout"><span>▣</span>Məşq</button>
+      <button class="nav-item" data-tab="nutrition"><span>◒</span>Qida</button>
+      <button class="nav-item" data-tab="coach"><span>✦</span>AI Coach</button>
+      <button class="nav-item" data-tab="profile"><span>○</span>Profil</button>
+    </nav>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
