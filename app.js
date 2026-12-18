@@ -43,12 +43,72 @@ function suggestedWorkingLoad(name){
  const value=Math.max(1,Math.round(kg/step)*step);
  return `İlkin təxmin: ${value} kg${perHand?" / əl":""}`;
 }
+
+const exerciseAlternatives={
+ "Bench Press":["Chest Press Machine","Push-up (uyğun variant)","Dumbbell Bench Press"],
+ "Incline Dumbbell Press":["Incline Chest Press Machine","Incline Push-up","Cable Incline Press"],
+ "Chest Press Machine":["Bench Press","Push-up (uyğun variant)","Dumbbell Bench Press"],
+ "Cable Fly":["Pec Deck Machine","Dumbbell Fly","Push-up (uyğun variant)"],
+ "Triceps Pushdown":["Overhead Triceps Extension","Close-Grip Push-up","Cable Triceps Extension"],
+ "Lat Pulldown":["Assisted Pull-up","Resistance Band Pulldown","Straight-Arm Pulldown"],
+ "Seated Cable Row":["Chest-Supported Row","One-Arm Dumbbell Row","Resistance Band Row"],
+ "Chest-Supported Row":["Seated Cable Row","One-Arm Dumbbell Row","Machine Row"],
+ "Face Pull":["Reverse Pec Deck","Band Face Pull","Rear Delt Cable Fly"],
+ "Dumbbell Curl":["EZ-Bar Curl","Cable Curl","Hammer Curl"],
+ "Seated Shoulder Press":["Dumbbell Shoulder Press","Machine Shoulder Press","Landmine Press"],
+ "Dumbbell Shoulder Press":["Seated Shoulder Press","Machine Shoulder Press","Landmine Press"],
+ "Dumbbell Lateral Raise":["Cable Lateral Raise","Machine Lateral Raise","Lean-Away Lateral Raise"],
+ "Reverse Pec Deck":["Face Pull","Rear Delt Cable Fly","Band Pull-Apart"],
+ "Dumbbell Shrug":["Barbell Shrug","Machine Shrug","Cable Shrug"],
+ "EZ-Bar Curl":["Dumbbell Curl","Cable Curl","Hammer Curl"],
+ "Hammer Curl":["Dumbbell Curl","Rope Hammer Curl","Cross-Body Hammer Curl"],
+ "Cable Triceps Extension":["Triceps Pushdown","Overhead Triceps Extension","Close-Grip Push-up"],
+ "Overhead Triceps Extension":["Cable Triceps Extension","Triceps Pushdown","Dumbbell Overhead Extension"],
+ "Leg Press":["Goblet Squat","Step-up","Bodyweight Squat"],
+ "Goblet Squat":["Leg Press","Bodyweight Squat","Box Squat"],
+ "Romanian Deadlift":["Dumbbell Romanian Deadlift","Hip Thrust","Cable Pull-Through"],
+ "Dumbbell Romanian Deadlift":["Romanian Deadlift","Hip Thrust","Cable Pull-Through"],
+ "Leg Curl":["Stability Ball Leg Curl","Slider Leg Curl","Nordic Curl (assisted)"],
+ "Standing Calf Raise":["Seated Calf Raise","Leg Press Calf Raise","Single-Leg Calf Raise"],
+ "Step-up":["Reverse Lunge","Split Squat","Leg Press"]
+};
+function alternativesFor(name){
+ const list=exerciseAlternatives[name]||[];
+ return [...new Set([name,...list])];
+}
+function renderSportRecommendations(){
+ const p=JSON.parse(localStorage.getItem("fitai-profile")||"null");
+ const goal=p?.goal||"recomp";
+ const content=goal==="fat"?[
+  ["Sürətli gəzinti","30–45 dəq · həftədə 4–6 gün","Oynaqlara nisbətən az yük; başlanğıc üçün rahat seçim."],
+  ["Velosiped","25–40 dəq · həftədə 2–4 gün","Aşağı zərbəli kardio, tempini rahat idarə et."],
+  ["Üzgüçülük","20–40 dəq · həftədə 2–3 gün","Bütün bədəni işlədən, oynaqlara yumşaq aktivlik."],
+  ["Rəqs / aerobika","20–40 dəq · həftədə 2–3 gün","Davamlılığı artıran və monoton olmayan seçim."],
+  ["Elliptik trenajor","20–30 dəq · həftədə 2–3 gün","Qaçışdan daha az zərbə ilə kardio."]
+ ]:[
+  ["Üzgüçülük","20–40 dəq · həftədə 2 gün","Ümumi dözümlülük və aktiv bərpa."],
+  ["Velosiped","25–40 dəq · həftədə 2–3 gün","Ayaqları işlət, tempi orta saxla."],
+  ["Pilates","30–45 dəq · həftədə 1–2 gün","Gövdə nəzarəti, hərəkətlilik və balans."],
+  ["Yoga / mobilite","20–40 dəq · həftədə 1–2 gün","Elastiklik və bərpaya kömək edir."],
+  ["Badminton / tennis","30–60 dəq · həftədə 1–2 gün","Əyləncəli, fasiləli kardio və koordinasiya."]
+ ];
+ $("#sportGoalIntro").textContent=goal==="fat"?"Arıqlama məqsədində kalori sərfiyyatını artıran, davam etdirə biləcəyin aktivlikləri seç.":"Çəkini stabil saxlamaq üçün güc məşqini gündəlik hərəkət və zövq aldığın idmanla birləşdir.";
+ $("#sportRecommendationList").innerHTML=content.map(x=>`<article class="sport-card"><b>${x[0]}</b><strong>${x[1]}</strong><p>${x[2]}</p></article>`).join("");
+}
+renderSportRecommendations();
+
 function renderExercises(){
  const days=currentWorkoutDays();selectedWorkoutDay=Math.min(selectedWorkoutDay,days.length-1);const day=days[selectedWorkoutDay];
  $("#workoutDayLabel").textContent=day.label;$("#workoutDayTitle").textContent=day.title;$("#workoutDayDesc").textContent=day.desc;$("#workoutDayType").textContent=day.type;
  $("#workoutSummary").innerHTML=day.summary.map(x=>`<span>${x}</span>`).join("");
  const list=$("#exerciseList");list.innerHTML="";const done=checked[selectedWorkoutDay]||[];
- day.items.forEach((e,i)=>{const row=document.createElement("div");row.className="exercise";const estimate=suggestedWorkingLoad(e[0]);const saved=personalLoads[e[0]];const initial=saved!==undefined?saved:(estimate?Number((estimate.match(/[0-9]+(?:[.,][0-9]+)?/)||[])[0]?.replace(",",".")):"");const perHand=["Incline Dumbbell Press","Chest-Supported Row","Dumbbell Curl","Seated Shoulder Press","Dumbbell Shoulder Press","Dumbbell Lateral Raise","Dumbbell Shrug","Hammer Curl","Dumbbell Romanian Deadlift","Step-up"].includes(e[0]);row.innerHTML=`<div class="num">${String(i+1).padStart(2,"0")}</div><div class="exercise-main"><button type="button" class="exercise-info"><b>${e[0]} <span class="detail-hint">ⓘ</span></b><small>${e[2]} · ${e[1]} · Ətraflı bax</small></button><label class="load-entry">İşçi çəki ${perHand?"(hər əl)":""} · kq<input class="personal-load-input" type="number" min="0" max="500" step="0.5" inputmode="decimal" placeholder="${estimate?estimate.replace("İlkin təxmin: ","").replace(" kg / əl","").replace(" kg",""):"Çəkini daxil et"}" value="${initial}"></label><small class="load-hint">${saved!==undefined?"Sənin qeyd etdiyin çəki":(estimate||"İlk setdə yüngül çəkidən başla")}</small></div><input type="checkbox" ${done.includes(i)?"checked":""} aria-label="${e[0]} tamamlandı">`;row.querySelector(".exercise-info").addEventListener("click",()=>openExerciseGuide(e[0],e[2]));row.querySelector(".personal-load-input").addEventListener("change",ev=>{const v=ev.target.value.trim();if(v==="")delete personalLoads[e[0]];else personalLoads[e[0]]=Number(v);localStorage.setItem("vyron-personal-loads",JSON.stringify(personalLoads));const hint=row.querySelector(".load-hint");hint.textContent=v===""?(estimate||"İlk setdə yüngül çəkidən başla"):"Sənin qeyd etdiyin çəki yadda saxlanıldı";});row.querySelector('input[type="checkbox"]').addEventListener("change",ev=>{const current=checked[selectedWorkoutDay]||[];checked[selectedWorkoutDay]=ev.target.checked?[...current,i]:current.filter(x=>x!==i);localStorage.setItem("fitai-checks-by-day",JSON.stringify(checked));updateProgress()});list.append(row)});
+ day.items.forEach((e,i)=>{const row=document.createElement("div");row.className="exercise";const exerciseName=(JSON.parse(localStorage.getItem("vyron-exercise-alternatives")||"{}")[e[0]]||e[0]);const savedAlternative=exerciseName!==exerciseName;const estimate=suggestedWorkingLoad(exerciseName);const saved=personalLoads[exerciseName];const initial=saved!==undefined?saved:(estimate?Number((estimate.match(/[0-9]+(?:[.,][0-9]+)?/)||[])[0]?.replace(",",".")):"");const perHand=["Incline Dumbbell Press","Chest-Supported Row","Dumbbell Curl","Seated Shoulder Press","Dumbbell Shoulder Press","Dumbbell Lateral Raise","Dumbbell Shrug","Hammer Curl","Dumbbell Romanian Deadlift","Step-up"].includes(exerciseName);row.innerHTML=`<div class="num">${String(i+1).padStart(2,"0")}</div><div class="exercise-main"><button type="button" class="exercise-info"><b>${exerciseName} <span class="detail-hint">ⓘ</span></b><small>${e[2]} · ${e[1]} · Ətraflı bax</small></button><label class="alternative-entry">Alternativ hərəkət<select class="exercise-alternative">${alternativesFor(e[0]).map(n=>`<option value="${n}" ${n===exerciseName?"selected":""}>${n===e[0]? "Əsas hərəkət: ":""}${n}</option>`).join("")}</select></label><label class="load-entry">İşçi çəki ${perHand?"(hər əl)":""} · kq<input class="personal-load-input" type="number" min="0" max="500" step="0.5" inputmode="decimal" placeholder="${estimate?estimate.replace("İlkin təxmin: ","").replace(" kg / əl","").replace(" kg",""):"Çəkini daxil et"}" value="${initial}"></label><div class="load-adjust"><button type="button" class="load-down" aria-label="Çəkini azalt">−</button><button type="button" class="load-up" aria-label="Çəkini artır">+</button><small>0.5 kq addım</small></div><small class="load-hint">${saved!==undefined?"Sənin qeyd etdiyin çəki":(estimate||"İlk setdə yüngül çəkidən başla")}</small></div><input type="checkbox" ${done.includes(i)?"checked":""} aria-label="${exerciseName} tamamlandı">`;row.querySelector(".exercise-info").addEventListener("click",()=>openExerciseGuide(exerciseName,e[2]));
+ row.querySelector(".exercise-alternative").addEventListener("change",ev=>{const chosen=JSON.parse(localStorage.getItem("vyron-exercise-alternatives")||"{}");if(ev.target.value===e[0])delete chosen[e[0]];else chosen[e[0]]=ev.target.value;localStorage.setItem("vyron-exercise-alternatives",JSON.stringify(chosen));renderExercises();});row.querySelector(".personal-load-input").addEventListener("change",ev=>{const v=ev.target.value.trim();if(v==="")delete personalLoads[exerciseName];else personalLoads[exerciseName]=Number(v);localStorage.setItem("vyron-personal-loads",JSON.stringify(personalLoads));const hint=row.querySelector(".load-hint");hint.textContent=v===""?(estimate||"İlk setdə yüngül çəkidən başla"):"Sənin qeyd etdiyin çəki yadda saxlanıldı";});
+ const loadInput=row.querySelector(".personal-load-input");
+ const saveLoad=()=>{const val=loadInput.value.trim();if(val==="")delete personalLoads[exerciseName];else personalLoads[exerciseName]=Math.max(0,Number(val));localStorage.setItem("vyron-personal-loads",JSON.stringify(personalLoads));row.querySelector(".load-hint").textContent=val===""?(estimate||"İlk setdə yüngül çəkidən başla"):"Fərdi işçi çəki yadda saxlanıldı ✓";};
+ row.querySelector(".load-down").addEventListener("click",()=>{loadInput.value=Math.max(0,(Number(loadInput.value)||0)-0.5).toFixed(1);saveLoad();});
+ row.querySelector(".load-up").addEventListener("click",()=>{loadInput.value=((Number(loadInput.value)||0)+0.5).toFixed(1);saveLoad();});
+row.querySelector('input[type="checkbox"]').addEventListener("change",ev=>{const current=checked[selectedWorkoutDay]||[];checked[selectedWorkoutDay]=ev.target.checked?[...current,i]:current.filter(x=>x!==i);localStorage.setItem("fitai-checks-by-day",JSON.stringify(checked));updateProgress()});list.append(row)});
  const note=$("#cardioNote");if(day.note){note.hidden=false;note.textContent=day.note}else{note.hidden=true;note.textContent=""}updateProgress();
 }
 $$("[data-day]").forEach(b=>b.addEventListener("click",()=>{selectedWorkoutDay=Number(b.dataset.day);$$("[data-day]").forEach(x=>x.classList.toggle("active",x===b));renderExercises()}));
@@ -176,17 +236,48 @@ const exerciseGuides={
 "Treadmill Walk":{setup:"Qaçış zolağında rahat temp seç, bədəni dik saxla və baxışı irəli yönəlt.",steps:["Əvvəl 3–5 dəqiqə yavaş isinmə et.","Sürəti danışa biləcəyin, amma bir qədər nəfəsi artıran tempə gətir.","Addımları təbii at, tutacaqlardan asılı qalma.","Sonda 3–5 dəqiqə tempi azaldaraq soyuma et."],breathing:"Ritmik və rahat nəfəs al-ver.",mistakes:["Birdən yüksək sürət seçmək","Tutacaqlardan asılı qalmaq","İsinmədən intensivliyə başlamaq"],muscles:"Ürək-damar sistemi, ayaq əzələləri",type:"cardio"},
 "Velotrenajor":{setup:"Oturacağı elə tənzimlə ki, pedal aşağı nöqtədə olarkən diz azca bükülü qalsın.",steps:["3–5 dəqiqə yüngül tempdə isin.","Rahat, davamlı pedal çevir.","Çiyinləri rahat və gövdəni sabit saxla.","Sonda tempi azaldaraq soyuma et."],breathing:"Rahat və ritmik nəfəs al-ver.",mistakes:["Oturacağın çox alçaq olması","Dizləri sərt kilidləmək","İlk dəqiqədən yüksək müqavimət seçmək"],muscles:"Quadriceps, hamstring, glute və ürək-damar sistemi",type:"cardio"}
 };
-function guideSvg(type){
- const arrows={press:"M72 50 L72 18 M64 26 L72 18 L80 26",pull:"M72 18 L72 50 M64 42 L72 50 L80 42",squat:"M72 18 L72 44 M63 36 L72 44 L81 36",hinge:"M72 20 L91 40 M83 40 L91 40 L91 32",curl:"M72 48 Q94 36 82 20",raise:"M72 48 L48 25 M72 48 L96 25",fly:"M72 48 L38 28 M72 48 L106 28",row:"M72 20 L72 48 M64 40 L72 48 L80 40",pushdown:"M72 18 L72 50 M64 42 L72 50 L80 42",legs:"M72 18 L72 48",core:"M42 38 L102 38",cardio:"M42 38 L102 38"};
- const a=arrows[type]||arrows.press;
- return `<svg viewBox="0 0 144 76" role="img" aria-label="Hərəkətin sxematik icra istiqaməti"><g fill="none" stroke="#B6F36B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="72" cy="9" r="6"/><path d="M72 16 L72 38 M72 24 L54 33 M72 24 L90 33 M72 38 L58 61 M72 38 L86 61"/><path d="${a}"/></g><path d="M14 67 H130" stroke="#405341" stroke-width="1"/></svg>`;
+
+// Editable daily routine and weigh-in history (saved locally on this device).
+const scheduleDefaults=[
+ {slot:"Səhər",time:"07:30",task:"Oyanış və su",note:"Gününə sakit başla"},
+ {slot:"Günorta",time:"13:00",task:"Gəzinti / aktiv fasilə",note:"10–15 dəqiqə yüngül hərəkət"},
+ {slot:"Axşam",time:"18:30",task:"Əsas məşq",note:"Məşqdən əvvəl isinmə"}
+];
+let dailySchedule=JSON.parse(localStorage.getItem("vyron-daily-schedule")||"null")||scheduleDefaults;
+function renderSchedule(){
+ const host=$("#dailySchedule");if(!host)return;
+ host.innerHTML=dailySchedule.map((s,i)=>`<div class="schedule-row"><label class="schedule-task">${s.slot}<select data-schedule-task="${i}"><option ${s.task==="Oyanış və su"?"selected":""}>Oyanış və su</option><option ${s.task==="Səhər gəzintisi"?"selected":""}>Səhər gəzintisi</option><option ${s.task==="Qidalanma"?"selected":""}>Qidalanma</option><option ${s.task==="Gəzinti / aktiv fasilə"?"selected":""}>Gəzinti / aktiv fasilə</option><option ${s.task==="Əsas məşq"?"selected":""}>Əsas məşq</option><option ${s.task==="Kardio"?"selected":""}>Kardio</option><option ${s.task==="Bərpa və dartınma"?"selected":""}>Bərpa və dartınma</option><option ${s.task==="Yuxuya hazırlıq"?"selected":""}>Yuxuya hazırlıq</option></select></label><label class="schedule-time">Saat<input type="time" data-schedule-time="${i}" value="${s.time}"></label><label class="schedule-note">Qeyd<input data-schedule-note="${i}" value="${s.note.replace(/"/g,"&quot;")}" maxlength="90"></label></div>`).join("");
+}
+renderSchedule();
+$("#dailySchedule")?.addEventListener("change",e=>{
+ const el=e.target;const i=Number(el.dataset.scheduleTime??el.dataset.scheduleTask??el.dataset.scheduleNote);
+ if(!Number.isNaN(i)&&dailySchedule[i]){if(el.dataset.scheduleTime!==undefined)dailySchedule[i].time=el.value;if(el.dataset.scheduleTask!==undefined)dailySchedule[i].task=el.value;if(el.dataset.scheduleNote!==undefined)dailySchedule[i].note=el.value;}
+});
+$("#saveSchedule")?.addEventListener("click",()=>{localStorage.setItem("vyron-daily-schedule",JSON.stringify(dailySchedule));const b=$("#saveSchedule");b.textContent="Yadda saxlanıldı ✓";setTimeout(()=>b.textContent="Qrafiki yadda saxla",1800);});
+let weightLogs=JSON.parse(localStorage.getItem("vyron-weight-logs")||"[]");
+function renderWeightLogs(){
+ const chart=$("#weightChart"),history=$("#weightHistory");if(!chart||!history)return;
+ if(!weightLogs.length){chart.innerHTML='<p class="muted">Hələ ölçüm əlavə edilməyib. İlk qeydi daxil et.</p>';history.innerHTML="";return;}
+ const vals=weightLogs.slice(-10),min=Math.min(...vals.map(x=>x.kg))-1,max=Math.max(...vals.map(x=>x.kg))+1,range=Math.max(1,max-min);
+ const pts=vals.map((x,i)=>`${20+(i*(260/Math.max(1,vals.length-1)))},${100-((x.kg-min)/range)*75}`).join(" ");
+ chart.innerHTML=`<svg viewBox="0 0 300 130" role="img" aria-label="Çəki dəyişiklikləri qrafiki"><polyline points="${pts}" fill="none" stroke="#B6F36B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${vals.map((x,i)=>{const a=20+(i*(260/Math.max(1,vals.length-1))),b=100-((x.kg-min)/range)*75;return `<circle cx="${a}" cy="${b}" r="4" fill="#B6F36B"/><text x="${a}" y="119" text-anchor="middle" fill="#9BA99D" font-size="8">${x.time.slice(0,3)}</text>`}).join("")}<text x="4" y="12" fill="#DCE8D9" font-size="9">${max.toFixed(1)} kq</text><text x="4" y="98" fill="#DCE8D9" font-size="9">${min.toFixed(1)} kq</text></svg>`;
+ history.innerHTML=weightLogs.slice(-5).reverse().map(x=>`<div class="weight-history-item"><span>${x.date} · ${x.time}</span><b>${x.kg.toFixed(1)} kq</b></div>`).join("");
+}
+renderWeightLogs();
+$("#addWeightLog")?.addEventListener("click",()=>{const kg=Number($("#weightLogValue").value);if(!kg||kg<30||kg>300){$("#weightLogValue").focus();return;}weightLogs.push({kg,time:$("#weightLogTime").value,date:new Date().toLocaleDateString("az-AZ")});weightLogs=weightLogs.slice(-60);localStorage.setItem("vyron-weight-logs",JSON.stringify(weightLogs));$("#weightLogValue").value="";renderWeightLogs();});
+
+function guideSvg(type,name=""){
+ const poses={press:{a:"M58 54 L58 31 L43 22 M58 38 L76 25 M58 54 L47 78 M58 54 L72 78",b:"M58 54 L58 31 L43 8 M58 38 L76 11 M58 54 L47 78 M58 54 L72 78",eq:'<path d="M30 8 H86 M30 4 V12 M86 4 V12"/>',label:"İTƏLƏ"},pull:{a:"M58 54 L58 31 L43 22 M58 38 L76 25 M58 54 L47 78 M58 54 L72 78",b:"M58 54 L58 31 L43 42 M58 38 L76 42 M58 54 L47 78 M58 54 L72 78",eq:'<path d="M58 2 V13 M42 13 H74 M58 13 V25"/>',label:"ÇƏK"},squat:{a:"M58 54 L58 31 L43 22 M58 38 L76 25 M58 54 L47 78 M58 54 L72 78",b:"M58 49 L58 31 L43 22 M58 38 L76 25 M58 49 L39 67 L31 67 M58 49 L76 67 L84 67",eq:'<path d="M28 81 H88"/>',label:"ÇÖMBƏL"},hinge:{a:"M58 54 L58 31 L43 22 M58 38 L76 25 M58 54 L47 78 M58 54 L72 78",b:"M58 39 L78 28 L92 25 M72 34 L84 43 M58 39 L47 78 M58 39 L72 78",eq:'<path d="M85 42 V68 M78 42 H92"/>',label:"OMBANI ARXAYA"},curl:{a:"M58 54 L58 31 L43 22 M58 38 L76 25 M58 54 L47 78 M58 54 L72 78",b:"M58 54 L58 31 L43 22 M58 38 L72 10 M58 54 L47 78 M58 54 L72 78",eq:'<path d="M72 10 L79 10"/>',label:"BÜK"},raise:{a:"M58 54 L58 31 L43 22 M58 38 L76 25 M58 54 L47 78 M58 54 L72 78",b:"M58 54 L58 31 L28 30 M58 31 L88 30 M58 54 L47 78 M58 54 L72 78",eq:'<path d="M24 25 L24 35 M92 25 L92 35"/>',label:"QALDIR"},fly:{a:"M58 54 L58 31 L43 22 M58 38 L76 25 M58 54 L47 78 M58 54 L72 78",b:"M58 54 L58 31 L25 18 M58 31 L91 18 M58 54 L47 78 M58 54 L72 78",eq:'<path d="M22 15 L28 21 M94 15 L88 21"/>',label:"AÇ"},row:{a:"M58 42 L72 25 L43 22 M62 37 L78 45 M58 42 L47 78 M58 42 L72 78",b:"M58 42 L72 25 L43 22 M62 37 L67 22 M58 42 L47 78 M58 42 L72 78",eq:'<path d="M77 22 L92 22"/>',label:"KÜRƏYƏ ÇƏK"},pushdown:{a:"M58 54 L58 31 L43 22 M58 38 L76 25 M58 54 L47 78 M58 54 L72 78",b:"M58 54 L58 31 L43 22 M58 38 L76 57 M58 54 L47 78 M58 54 L72 78",eq:'<path d="M76 2 V17 M72 17 H80"/>',label:"AŞAĞI İTƏLƏ"},legs:{a:"M58 54 L58 31 L43 22 M58 38 L76 25 M58 54 L47 78 M58 54 L72 78",b:"M58 54 L58 31 L43 22 M58 38 L76 25 M58 54 L43 69 M58 54 L78 69",eq:'<path d="M18 82 H100"/>',label:"AYAQLARI İŞLƏT"},core:{a:"M30 52 L58 42 L86 52 M42 52 L42 70 M74 52 L74 70",b:"M30 52 L58 42 L86 52 M42 52 L34 68 M74 52 L82 68",eq:'<path d="M18 76 H98"/>',label:"CORE STABİLLİYİ"},cardio:{a:"M58 54 L58 31 L43 22 M58 38 L76 25 M58 54 L47 78 M58 54 L72 78",b:"M58 54 L58 31 L43 22 M58 38 L76 25 M58 54 L35 70 M58 54 L82 70",eq:'<path d="M16 82 H100"/>',label:"RİTMİ QORU"}};
+ const p=poses[type]||poses.press; const safe=(name||"Hərəkət").replace(/[&<>\"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ return `<svg viewBox="0 0 320 150" role="img" aria-label="${safe} hərəkətinin iki mərhələli sxemi"><defs><marker id="arr" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#B6F36B"/></marker></defs><g fill="none" stroke="#B6F36B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="${p.a}" transform="translate(28 18)"/><path d="${p.b}" transform="translate(174 18)"/><circle cx="86" cy="27" r="7"/><circle cx="232" cy="27" r="7"/><path d="${p.eq}" transform="translate(28 18)"/><path d="${p.eq}" transform="translate(174 18)"/><path d="M132 72 H177" stroke-width="2.5" marker-end="url(#arr)"/></g><g fill="#DCE8D9" font-size="10" font-family="Arial,sans-serif" text-anchor="middle"><text x="86" y="137">BAŞLANĞIC</text><text x="232" y="137">HƏRƏKƏT</text><text x="155" y="92" fill="#B6F36B">${p.label}</text></g><path d="M16 119 H304" stroke="#405341" stroke-width="1"/></svg>`;
 }
 function openExerciseGuide(name,group){
  const g=exerciseGuides[name]||{setup:"Avadanlığı bədən ölçünə uyğunlaşdır, sabit duruş al və hərəkətə yüngül çəkidən başla.",steps:["Hərəkəti tələsmədən, nəzarətli amplituda ilə icra et.","Hədəf əzələni işə sal, gövdəni sabit saxla.","Təkrarın hər iki mərhələsində çəkini nəzarətdə saxla."],breathing:"Güc sərf etdiyin mərhələdə nəfəs ver, geri qayıdarkən nəfəs al.",mistakes:["Həddən artıq ağır çəki seçmək","Hərəkəti sürətlə və impulsla etmək","Ağrıya baxmayaraq davam etmək"],muscles:group,type:"press"};
  $("#exerciseModalTitle").textContent=name;$("#exerciseMuscles").textContent="Hədəf əzələlər: "+g.muscles;
- $("#exerciseVisual").innerHTML=`<div class="visual-stage"><span>HƏRƏKƏT SXEMİ</span>${guideSvg(g.type)}<small>İstiqamət və bədən mövqeyi üçün sadə sxem</small></div>`;
+ $("#exerciseVisual").innerHTML=`<div class="visual-stage"><span>HƏRƏKƏT SXEMİ</span>${guideSvg(g.type,name)}<small>İki mərhələli icra sxemi · ox hərəkət istiqamətini göstərir</small></div>`;
  $("#exerciseSetup").textContent=g.setup;
  $("#exerciseSteps").innerHTML=g.steps.map(x=>`<li>${x}</li>`).join("");
+ $("#exerciseQuickTip").textContent="Kiçik qeyd: "+(g.steps[0]||"Hərəkəti nəzarətlə icra et.")+" Tələsmə və texnikanı çəkidən üstün tut.";
  $("#exerciseBreathing").textContent=g.breathing;
  $("#exerciseMistakes").innerHTML=g.mistakes.map(x=>`<li>${x}</li>`).join("");
  $("#exerciseSafety").textContent="Təxmini işçi çəki yalnız başlanğıc göstəricisidir, bədən çəkisi güc səviyyəsini dəqiq göstərmir. İlk setdə yüngül çəki ilə yoxla. Təhlükəsizlik: əvvəlcə texnikanı öyrən. Ağrı, keyimə və ya başgicəllənmə olarsa dayan. Şübhən varsa məşqçidən canlı texniki yoxlama istə.";
