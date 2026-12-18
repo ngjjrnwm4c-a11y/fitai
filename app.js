@@ -20,13 +20,35 @@ const fatWorkoutDays=[
 function currentWorkoutDays(){const p=JSON.parse(localStorage.getItem("fitai-profile")||"null");return p?.goal==="fat"?fatWorkoutDays:workoutDays;}
 let selectedWorkoutDay=0;
 let checked=JSON.parse(localStorage.getItem("fitai-checks-by-day")||"{}");
+let personalLoads=JSON.parse(localStorage.getItem("vyron-personal-loads")||"{}");
 function updateProgress(){const done=(checked[selectedWorkoutDay]||[]).length;const total=currentWorkoutDays()[selectedWorkoutDay].items.length;const summary=$("#workoutSummary");if(summary)summary.dataset.progress=`${done}/${total} tamamlandı`;}
+
+const loadFactors={
+"Bench Press":0.18,"Incline Dumbbell Press":0.055,"Chest Press Machine":0.20,"Cable Fly":0.035,"Triceps Pushdown":0.055,
+"Lat Pulldown":0.20,"Seated Cable Row":0.17,"Chest-Supported Row":0.055,"Face Pull":0.04,"Dumbbell Curl":0.03,
+"Seated Shoulder Press":0.045,"Dumbbell Shoulder Press":0.04,"Dumbbell Lateral Raise":0.02,"Reverse Pec Deck":0.055,"Dumbbell Shrug":0.10,
+"EZ-Bar Curl":0.075,"Hammer Curl":0.03,"Cable Triceps Extension":0.05,"Overhead Triceps Extension":0.035,
+"Leg Press":0.50,"Goblet Squat":0.09,"Romanian Deadlift":0.18,"Dumbbell Romanian Deadlift":0.14,"Leg Curl":0.10,"Standing Calf Raise":0.12,
+"Step-up":0.035,"Push-up (uyğun variant)":0
+};
+function suggestedWorkingLoad(name){
+ const p=JSON.parse(localStorage.getItem("fitai-profile")||"null");
+ if(!p||!Number(p.weight)||!(name in loadFactors))return null;
+ const f=loadFactors[name];if(f===0)return "Bədən çəkisi ilə";
+ const exp=p.trainingExperience||"beginner";
+ const factor={beginner:0.70,novice:0.85,intermediate:1,advanced:1.10}[exp]||0.70;
+ const kg=Number(p.weight)*f*factor;
+ const perHand=["Incline Dumbbell Press","Chest-Supported Row","Dumbbell Curl","Seated Shoulder Press","Dumbbell Shoulder Press","Dumbbell Lateral Raise","Dumbbell Shrug","Hammer Curl","Dumbbell Romanian Deadlift","Step-up"].includes(name);
+ const step=kg<5?0.5:2.5;
+ const value=Math.max(1,Math.round(kg/step)*step);
+ return `İlkin təxmin: ${value} kg${perHand?" / əl":""}`;
+}
 function renderExercises(){
  const days=currentWorkoutDays();selectedWorkoutDay=Math.min(selectedWorkoutDay,days.length-1);const day=days[selectedWorkoutDay];
  $("#workoutDayLabel").textContent=day.label;$("#workoutDayTitle").textContent=day.title;$("#workoutDayDesc").textContent=day.desc;$("#workoutDayType").textContent=day.type;
  $("#workoutSummary").innerHTML=day.summary.map(x=>`<span>${x}</span>`).join("");
  const list=$("#exerciseList");list.innerHTML="";const done=checked[selectedWorkoutDay]||[];
- day.items.forEach((e,i)=>{const row=document.createElement("div");row.className="exercise";row.innerHTML=`<div class="num">${String(i+1).padStart(2,"0")}</div><button type="button" class="exercise-info"><b>${e[0]} <span class="detail-hint">ⓘ</span></b><small>${e[2]} · ${e[1]} · Ətraflı bax</small></button><input type="checkbox" ${done.includes(i)?"checked":""} aria-label="${e[0]} tamamlandı">`;row.querySelector(".exercise-info").addEventListener("click",()=>openExerciseGuide(e[0],e[2]));row.querySelector("input").addEventListener("change",ev=>{const current=checked[selectedWorkoutDay]||[];checked[selectedWorkoutDay]=ev.target.checked?[...current,i]:current.filter(x=>x!==i);localStorage.setItem("fitai-checks-by-day",JSON.stringify(checked));updateProgress()});list.append(row)});
+ day.items.forEach((e,i)=>{const row=document.createElement("div");row.className="exercise";const estimate=suggestedWorkingLoad(e[0]);const saved=personalLoads[e[0]];const initial=saved!==undefined?saved:(estimate?Number((estimate.match(/[0-9]+(?:[.,][0-9]+)?/)||[])[0]?.replace(",",".")):"");const perHand=["Incline Dumbbell Press","Chest-Supported Row","Dumbbell Curl","Seated Shoulder Press","Dumbbell Shoulder Press","Dumbbell Lateral Raise","Dumbbell Shrug","Hammer Curl","Dumbbell Romanian Deadlift","Step-up"].includes(e[0]);row.innerHTML=`<div class="num">${String(i+1).padStart(2,"0")}</div><div class="exercise-main"><button type="button" class="exercise-info"><b>${e[0]} <span class="detail-hint">ⓘ</span></b><small>${e[2]} · ${e[1]} · Ətraflı bax</small></button><label class="load-entry">İşçi çəki ${perHand?"(hər əl)":""} · kq<input class="personal-load-input" type="number" min="0" max="500" step="0.5" inputmode="decimal" placeholder="${estimate?estimate.replace("İlkin təxmin: ","").replace(" kg / əl","").replace(" kg",""):"Çəkini daxil et"}" value="${initial}"></label><small class="load-hint">${saved!==undefined?"Sənin qeyd etdiyin çəki":(estimate||"İlk setdə yüngül çəkidən başla")}</small></div><input type="checkbox" ${done.includes(i)?"checked":""} aria-label="${e[0]} tamamlandı">`;row.querySelector(".exercise-info").addEventListener("click",()=>openExerciseGuide(e[0],e[2]));row.querySelector(".personal-load-input").addEventListener("change",ev=>{const v=ev.target.value.trim();if(v==="")delete personalLoads[e[0]];else personalLoads[e[0]]=Number(v);localStorage.setItem("vyron-personal-loads",JSON.stringify(personalLoads));const hint=row.querySelector(".load-hint");hint.textContent=v===""?(estimate||"İlk setdə yüngül çəkidən başla"):"Sənin qeyd etdiyin çəki yadda saxlanıldı";});row.querySelector('input[type="checkbox"]').addEventListener("change",ev=>{const current=checked[selectedWorkoutDay]||[];checked[selectedWorkoutDay]=ev.target.checked?[...current,i]:current.filter(x=>x!==i);localStorage.setItem("fitai-checks-by-day",JSON.stringify(checked));updateProgress()});list.append(row)});
  const note=$("#cardioNote");if(day.note){note.hidden=false;note.textContent=day.note}else{note.hidden=true;note.textContent=""}updateProgress();
 }
 $$("[data-day]").forEach(b=>b.addEventListener("click",()=>{selectedWorkoutDay=Number(b.dataset.day);$$("[data-day]").forEach(x=>x.classList.toggle("active",x===b));renderExercises()}));
@@ -45,22 +67,10 @@ function updateWater(){const p=JSON.parse(localStorage.getItem("fitai-profile")|
 $$("[data-water]").forEach(b=>b.addEventListener("click",()=>{waterMl=Math.min(6000,waterMl+Number(b.dataset.water));updateWater();}));
 $("#resetWater")?.addEventListener("click",()=>{waterMl=0;updateWater();});
 $("#waterPlus")?.addEventListener("click",()=>{waterMl+=250;updateWater()});$("#waterMinus")?.addEventListener("click",()=>{waterMl=Math.max(0,waterMl-250);updateWater()});
-function profileFromForm(){return {age:$("#age").value,height:$("#height").value,weight:$("#weight").value,gender:$("#gender").value,activity:$("#activity").value,goal:$("#goal").value};}
+function profileFromForm(){return {age:$("#age").value,height:$("#height").value,weight:$("#weight").value,gender:$("#gender").value,activity:$("#activity").value,goal:$("#goal").value,trainingExperience:$("#trainingExperience").value};}
 function saveProfile(p){localStorage.setItem("fitai-profile",JSON.stringify(p));$("#homeWeight").textContent=p.weight+" kg";updatePersonalTargets();renderExercises();updateWater();}
-$("#profileForm").addEventListener("submit",e=>{e.preventDefault();saveProfile(profileFromForm());toast("Profil və hədəflər yeniləndi ✓");showTab("home")});
+$("#profileForm").addEventListener("submit",e=>{e.preventDefault();saveProfile(profileFromForm());toast("Profil və işçi çəkilər yeniləndi ✓");showTab("home")});
 function loadProfile(){const p=JSON.parse(localStorage.getItem("fitai-profile")||"null");if(p){Object.entries(p).forEach(([k,v])=>{const el=$("#"+k);if(el)el.value=v});$("#homeWeight").textContent=p.weight+" kg";}}
-$("#finishWorkout").addEventListener("click",()=>{const done=(checked[selectedWorkoutDay]||[]).length;const total=currentWorkoutDays()[selectedWorkoutDay].items.length;if(done===0){toast("Əvvəl hərəkətləri tamamla.");return}toast(done===total?"Günün məşqi tamamlandı! 💪":"İrəliləyiş yadda saxlanıldı.");});
-const advice={
-"əzələ":"Əzələ artırmaq üçün davamlı güc məşqi, kifayət qədər protein, yuxu və uyğun enerji qəbulu vacibdir. Həftədə 3-4 gün əsas əzələ qruplarını işlətməklə başlaya bilərsən. Yükü tədricən artır və texnikanı qoru.",
-"protein":"Protein ehtiyacı bədən çəkisi, məşq intensivliyi və sağlamlıq vəziyyətindən asılıdır. Əzələ inkişafı üçün məşq edən sağlam böyüklərdə çox vaxt gündə 1.4-2.0 q/kq aralığı istifadə olunur. Bu ümumi məlumatdır, fərdi tibbi tövsiyə deyil.",
-"yağ":"Yağ azaltmaq üçün davamlı, mülayim kalori kəsiri, güc məşqi, gündəlik hərəkət və yuxu əsasdır. Kəskin pəhrizlərdən qaç. Hədəfi sağlam və davamlı tempdə qur."
-};
-function reply(text){const low=text.toLowerCase();if(low.includes("protein"))return advice.protein;if(low.includes("yağ")||low.includes("arıq"))return advice.yağ;if(low.includes("əzələ")||low.includes("məşq")||low.includes("proqram"))return advice.əzələ;return "Mən hazırda lokal demo rejimindəyəm. Bu sual üçün real, fərdiləşdirilmiş cavab vermək məqsədilə AI API inteqrasiyası lazımdır. Profil bölməsində məlumatlarını dolduraraq demo planını fərdiləşdirə bilərsən."}
-function sendMessage(text){if(!text.trim())return;const chat=$("#chat");const u=document.createElement("div");u.className="bubble user";u.textContent=text;chat.append(u);const b=document.createElement("div");b.className="bubble bot";b.textContent=reply(text);chat.append(b);chat.scrollTop=chat.scrollHeight}
-$("#chatForm").addEventListener("submit",e=>{e.preventDefault();sendMessage($("#chatInput").value);$("#chatInput").value=""});
-$$("[data-prompt]").forEach(b=>b.addEventListener("click",()=>sendMessage(b.dataset.prompt)));
-$("#profileForm").addEventListener("submit",e=>{e.preventDefault();const p={age:$("#age").value,height:$("#height").value,weight:$("#weight").value,gender:$("#gender").value,activity:$("#activity").value,goal:$("#goal").value};localStorage.setItem("fitai-profile",JSON.stringify(p));$("#homeWeight").textContent=p.weight+" kg";$("#planTitle").textContent=p.goal==="fat"?"Full body + kardio":p.goal==="recomp"?"Full body · balans":"Sinə + triceps";toast("Profil yadda saxlanıldı ✓");showTab("home")});
-function loadProfile(){const p=JSON.parse(localStorage.getItem("fitai-profile")||"null");if(p){Object.entries(p).forEach(([k,v])=>{const el=$("#"+k);if(el)el.value=v});$("#homeWeight").textContent=p.weight+" kg";$("#planTitle").textContent=p.goal==="fat"?"Full body + kardio":p.goal==="recomp"?"Full body · balans":"Sinə + triceps"}}
 const d=new Date();$("#today").textContent=d.toLocaleDateString("az-AZ",{day:"numeric",month:"long",year:"numeric"}).toUpperCase();renderExercises();loadProfile();updatePersonalTargets();updateWater();
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 
@@ -132,12 +142,12 @@ function updatePersonalTargets(){
 }
 $("#makeDietPlan")?.addEventListener("click",()=>{renderMenu(getProfile()?.goal||"recomp");toast("Menyu məqsədinə uyğun yeniləndi");});
 function completeOnboarding(e){
- e.preventDefault();const p={age:$("#startAge").value,height:$("#startHeight").value,weight:$("#startWeight").value,gender:$("#startGender").value,activity:$("#startActivity").value,goal:document.querySelector('input[name="goal"]:checked').value};
- saveProfile(p);$("#onboarding").hidden=true;localStorage.setItem("fitai-onboarded","1");toast("Şəxsi FITAI planın hazırdır!");
+ e.preventDefault();const p={age:$("#startAge").value,height:$("#startHeight").value,weight:$("#startWeight").value,gender:$("#startGender").value,activity:$("#startActivity").value,goal:document.querySelector('input[name="goal"]:checked').value,trainingExperience:$("#startExperience").value};
+ saveProfile(p);$("#onboarding").hidden=true;localStorage.setItem("fitai-onboarded-v7","1");toast("Şəxsi VYRON planın hazırdır!");
 }
 $("#onboardingForm")?.addEventListener("submit",completeOnboarding);
 const saved=getProfile();
-if(!saved||!localStorage.getItem("fitai-onboarded")){$("#onboarding").hidden=false;}
+if(!saved||!localStorage.getItem("fitai-onboarded-v7")){$("#onboarding").hidden=false;}
 
 const exerciseGuides={
 "Bench Press":{setup:"Skamyada uzan. Ayaqlar yerə möhkəm bassın, kürək və omba skamyada qalsın. Ştanqı çiyin enindən bir qədər geniş tut.",steps:["Ştanqı rəfdən çıxarıb sinənin üst xəttinə gətir.","Dirsəkləri nəzarətlə bükərək ştanqı sinənin orta hissəsinə endir.","Biləkləri dirsəklərin üstündə saxla, belini həddindən artıq qövsələmə.","Ayaqları yerə basaraq ştanqı yuxarı itələ; dirsəkləri kilidləməyə məcbur etmə."],breathing:"Endirərkən nəfəs al, yuxarı itələyərkən nəfəs ver.",mistakes:["Ştanqı sinəyə çırpmaq","Ombanı skamyadan qaldırmaq","Biləkləri geriyə qatlamaq"],muscles:"Sinə, triceps, ön çiyin",type:"press"},
@@ -179,7 +189,7 @@ function openExerciseGuide(name,group){
  $("#exerciseSteps").innerHTML=g.steps.map(x=>`<li>${x}</li>`).join("");
  $("#exerciseBreathing").textContent=g.breathing;
  $("#exerciseMistakes").innerHTML=g.mistakes.map(x=>`<li>${x}</li>`).join("");
- $("#exerciseSafety").textContent="Təhlükəsizlik: əvvəlcə yüngül çəki ilə texnikanı öyrən. Ağrı, keyimə və ya başgicəllənmə olarsa dayan. Şübhən varsa məşqçidən canlı texniki yoxlama istə.";
+ $("#exerciseSafety").textContent="Təxmini işçi çəki yalnız başlanğıc göstəricisidir, bədən çəkisi güc səviyyəsini dəqiq göstərmir. İlk setdə yüngül çəki ilə yoxla. Təhlükəsizlik: əvvəlcə texnikanı öyrən. Ağrı, keyimə və ya başgicəllənmə olarsa dayan. Şübhən varsa məşqçidən canlı texniki yoxlama istə.";
  $("#exerciseModal").hidden=false;document.body.classList.add("modal-open");
 }
 function closeExerciseGuide(){$("#exerciseModal").hidden=true;document.body.classList.remove("modal-open");}
