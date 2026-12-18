@@ -17,7 +17,12 @@ const fatWorkoutDays=[
 {label:"6-CI GÜN · CARDIO",title:"Uzun yeriş",desc:"Davamlı, aşağı təsirli kardio",type:"KARDİO",summary:["⏱ 30–45 dəq","▣ 1 əsas blok","↗ Aşağı-orta"],items:[["Yeriş / velotrenajor","30–40 dəq rahat-orta temp","Kardio"]]},
 {label:"7-Cİ GÜN · REST",title:"İstirahət",desc:"Bərpa və yuxu",type:"BƏRPA",summary:["⏱ İstəyə bağlı","▣ Tam istirahət","↗ Aşağı"],items:[["Yüngül gəzinti","İstəyə bağlı 10–15 dəq","Aktiv bərpa"]],note:"İstirahət gününü günah kimi görmə. Bərpa proqramın bir hissəsidir."}
 ];
-function currentWorkoutDays(){const p=JSON.parse(localStorage.getItem("fitai-profile")||"null");return p?.goal==="fat"?fatWorkoutDays:workoutDays;}
+const weekNames=["Bazar ertəsi","Çərşənbə axşamı","Çərşənbə","Cümə axşamı","Cümə","Şənbə","Bazar"];
+const weekShort=["B.e","Ç.a","Ç","C.a","C","Ş","B"];
+function weeklyFrequency(){const n=Number(localStorage.getItem("vyron-weekly-frequency")||3);return [3,4,5].includes(n)?n:3;}
+function chosenWeekdays(){const saved=JSON.parse(localStorage.getItem("vyron-training-weekdays")||"null");if(Array.isArray(saved)&&saved.length===weeklyFrequency())return saved;const defaults={3:[0,2,4],4:[0,1,3,5],5:[0,1,2,4,5]};return defaults[weeklyFrequency()]||defaults[3];}
+function selectedWorkoutIndices(goal,count){if(goal==="fat"){return ({3:[0,2,4],4:[0,1,2,4],5:[0,1,2,4,5]})[count];}return ({3:[0,1,5],4:[0,1,3,5],5:[0,1,2,3,5]})[count];}
+function currentWorkoutDays(){const p=JSON.parse(localStorage.getItem("fitai-profile")||"null");const source=p?.goal==="fat"?fatWorkoutDays:workoutDays;return selectedWorkoutIndices(p?.goal||"recomp",weeklyFrequency()).map(i=>source[i]);}
 let selectedWorkoutDay=0;
 let checked=JSON.parse(localStorage.getItem("fitai-checks-by-day")||"{}");
 let personalLoads=JSON.parse(localStorage.getItem("vyron-personal-loads")||"{}");
@@ -99,6 +104,9 @@ renderSportRecommendations();
 
 function renderExercises(){
  const days=currentWorkoutDays();selectedWorkoutDay=Math.min(selectedWorkoutDay,days.length-1);const day=days[selectedWorkoutDay];
+ const strip=$("#weekStrip"),weekdays=chosenWeekdays();
+ if(strip){strip.innerHTML=days.map((d,i)=>`<button class="day-chip ${i===selectedWorkoutDay?"active":""}" data-day="${i}"><b>${weekShort[weekdays[i]]}</b><small>${d.title}</small></button>`).join("");}
+ const summaryText=$("#weeklyPlanSummary");if(summaryText)summaryText.textContent=`Həftədə ${days.length} məşq · seçilmiş günlər: ${weekdays.map(i=>weekShort[i]).join(", ")}`;
  $("#workoutDayLabel").textContent=day.label;$("#workoutDayTitle").textContent=day.title;$("#workoutDayDesc").textContent=day.desc;$("#workoutDayType").textContent=day.type;
  $("#workoutSummary").innerHTML=day.summary.map(x=>`<span>${x}</span>`).join("");
  const list=$("#exerciseList");list.innerHTML="";const done=checked[selectedWorkoutDay]||[];
@@ -111,8 +119,31 @@ function renderExercises(){
 row.querySelector('input[type="checkbox"]').addEventListener("change",ev=>{const current=checked[selectedWorkoutDay]||[];checked[selectedWorkoutDay]=ev.target.checked?[...current,i]:current.filter(x=>x!==i);localStorage.setItem("fitai-checks-by-day",JSON.stringify(checked));updateProgress()});list.append(row)});
  const note=$("#cardioNote");if(day.note){note.hidden=false;note.textContent=day.note}else{note.hidden=true;note.textContent=""}updateProgress();
 }
-$$("[data-day]").forEach(b=>b.addEventListener("click",()=>{selectedWorkoutDay=Number(b.dataset.day);$$("[data-day]").forEach(x=>x.classList.toggle("active",x===b));renderExercises()}));
+$("#weekStrip")?.addEventListener("click",e=>{const b=e.target.closest("[data-day]");if(!b)return;selectedWorkoutDay=Number(b.dataset.day);renderExercises();});
 renderExercises();
+function renderWeekdayPicker(){
+ const host=$("#weekdayPicker");if(!host)return;
+ const count=weeklyFrequency(),selected=chosenWeekdays();
+ $("#weeklyFrequency").value=String(count);
+ host.innerHTML=weekNames.map((name,i)=>`<label class="weekday-option"><input type="checkbox" value="${i}" ${selected.includes(i)?"checked":""}><span><b>${weekShort[i]}</b><small>${name}</small></span></label>`).join("");
+}
+renderWeekdayPicker();
+$("#weeklyFrequency")?.addEventListener("change",()=>{
+ const count=Number($("#weeklyFrequency").value),defaults={3:[0,2,4],4:[0,1,3,5],5:[0,1,2,4,5]};
+ localStorage.setItem("vyron-weekly-frequency",String(count));
+ localStorage.setItem("vyron-training-weekdays",JSON.stringify(defaults[count]));
+ renderWeekdayPicker();selectedWorkoutDay=0;renderExercises();updateHomeDashboard();
+});
+$("#weekdayPicker")?.addEventListener("change",e=>{
+ const boxes=[...$("#weekdayPicker").querySelectorAll('input[type="checkbox"]')],checkedDays=boxes.filter(x=>x.checked);
+ if(checkedDays.length>weeklyFrequency()){e.target.checked=false;toast(`Həftədə yalnız ${weeklyFrequency()} gün seçə bilərsən.`);return;}
+});
+$("#saveWeeklyPlan")?.addEventListener("click",()=>{
+ const selected=[...$("#weekdayPicker").querySelectorAll('input:checked')].map(x=>Number(x.value));
+ if(selected.length!==weeklyFrequency()){toast(`Dəqiq ${weeklyFrequency()} gün seçilməlidir.`);return;}
+ localStorage.setItem("vyron-training-weekdays",JSON.stringify(selected));
+ selectedWorkoutDay=0;renderExercises();updateHomeDashboard();toast("Həftəlik məşq qrafiki yadda saxlanıldı.");
+});
 function showTab(id){$$(".screen").forEach(s=>s.classList.toggle("active",s.id===id));$$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));window.scrollTo({top:0,behavior:"smooth"})}
 $$("[data-tab]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
 $$("[data-go]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.go)));
@@ -128,10 +159,10 @@ $$("[data-water]").forEach(b=>b.addEventListener("click",()=>{waterMl=Math.min(6
 $("#resetWater")?.addEventListener("click",()=>{waterMl=0;updateWater();});
 $("#waterPlus")?.addEventListener("click",()=>{waterMl+=250;updateWater()});$("#waterMinus")?.addEventListener("click",()=>{waterMl=Math.max(0,waterMl-250);updateWater()});
 function profileFromForm(){return {age:$("#age").value,height:$("#height").value,weight:$("#weight").value,gender:$("#gender").value,activity:$("#activity").value,goal:$("#goal").value,trainingExperience:$("#trainingExperience").value};}
-function saveProfile(p){localStorage.setItem("fitai-profile",JSON.stringify(p));$("#homeWeight").textContent=p.weight+" kg";updatePersonalTargets();renderExercises();updateWater();}
+function saveProfile(p){localStorage.setItem("fitai-profile",JSON.stringify(p));$("#homeWeight").textContent=p.weight+" kg";updatePersonalTargets();renderExercises();renderSportRecommendations();updateWater();updateFoodLogUI();updateHomeDashboard();}
 $("#profileForm").addEventListener("submit",e=>{e.preventDefault();saveProfile(profileFromForm());toast("Profil və işçi çəkilər yeniləndi ✓");showTab("home")});
 function loadProfile(){const p=JSON.parse(localStorage.getItem("fitai-profile")||"null");if(p){Object.entries(p).forEach(([k,v])=>{const el=$("#"+k);if(el)el.value=v});$("#homeWeight").textContent=p.weight+" kg";}}
-const d=new Date();$("#today").textContent=d.toLocaleDateString("az-AZ",{day:"numeric",month:"long",year:"numeric"}).toUpperCase();renderExercises();loadProfile();updatePersonalTargets();updateWater();
+const d=new Date();$("#today").textContent=d.toLocaleDateString("az-AZ",{day:"numeric",month:"long",year:"numeric"}).toUpperCase();renderExercises();renderWeekdayPicker();loadProfile();updatePersonalTargets();updateWater();updateFoodLogUI();updateHomeDashboard();
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 
 // Diet planner and food-photo analysis prototype.
@@ -181,13 +212,64 @@ function calculateTargets(p){
  const water=Math.round(weight*33);
  return {bmr:Math.round(bmr),tdee:Math.round(tdee),calories:Math.round(calories),protein,fat,carbs,water};
 }
+
+function localDateKey(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+function todayFoodKey(){return "vyron-food-log-"+localDateKey();}
+function readTodayFood(){return JSON.parse(localStorage.getItem(todayFoodKey())||"[]");}
+function updateFoodLogUI(){
+ const entries=readTodayFood(),totals=entries.reduce((a,x)=>({cal:a.cal+x.cal,protein:a.protein+x.protein,carbs:a.carbs+x.carbs,fat:a.fat+x.fat}),{cal:0,protein:0,carbs:0,fat:0});
+ const p=getProfile(),t=p?calculateTargets(p):null;
+ const date=$("#foodLogDate");if(date)date.textContent=new Date().toLocaleDateString("az-AZ",{day:"2-digit",month:"short"});
+ const target=$("#foodLogTotals");if(target)target.innerHTML=`<div><b>${totals.cal}</b><small>kcal qəbul</small></div><div><b>${totals.protein} g</b><small>Protein</small></div><div><b>${totals.carbs} g</b><small>Karbohidrat</small></div><div><b>${totals.fat} g</b><small>Yağ</small></div>`;
+ const list=$("#foodLogList");if(list)list.innerHTML=entries.length?entries.map((x,i)=>`<article class="food-log-item"><div><b>${x.name}</b><small>${x.type} · ${x.time}</small><small>${x.cal} kcal · P ${x.protein} g · K ${x.carbs} g · Y ${x.fat} g</small></div><button type="button" data-remove-meal="${i}" aria-label="Qidanı sil">×</button></article>`).join(""):'<p class="muted">Bu gün üçün qida qeydi yoxdur. İlk yeməyini əlavə et.</p>';
+ if(t){
+  $("#homeCalories").innerHTML=`${totals.cal} <small>/ ${t.calories.toLocaleString("az-AZ")} kcal</small>`;
+  $("#homeProtein").innerHTML=`${totals.protein} <small>/ ${t.protein} g</small>`;
+  $("#homeCalorieBar").style.width=Math.min(100,totals.cal/t.calories*100)+"%";
+  $("#homeProteinBar").style.width=Math.min(100,totals.protein/t.protein*100)+"%";
+  $("#proteinTrack").style.width=Math.min(100,totals.protein/t.protein*100)+"%";
+  $("#carbTrack").style.width=Math.min(100,totals.carbs/t.carbs*100)+"%";
+  $("#fatTrack").style.width=Math.min(100,totals.fat/t.fat*100)+"%";
+ }
+}
+$("#addMeal")?.addEventListener("click",()=>{
+ const name=$("#mealName").value.trim(),cal=Number($("#mealCalories").value),protein=Number($("#mealProtein").value),carbs=Number($("#mealCarbs").value),fat=Number($("#mealFat").value);
+ if(!name||!Number.isFinite(cal)||cal<=0){toast("Qida adını və kalorini daxil et.");return;}
+ if([protein,carbs,fat].some(v=>!Number.isFinite(v)||v<0)){toast("Makro dəyərlərini düzgün daxil et.");return;}
+ const entries=readTodayFood();entries.push({name,type:$("#mealType").value,cal:Math.round(cal),protein:Math.round(protein),carbs:Math.round(carbs),fat:Math.round(fat),time:new Date().toLocaleTimeString("az-AZ",{hour:"2-digit",minute:"2-digit"})});
+ localStorage.setItem(todayFoodKey(),JSON.stringify(entries));
+ ["mealName","mealCalories","mealProtein","mealCarbs","mealFat"].forEach(id=>$("#"+id).value="");
+ updateFoodLogUI();toast("Qida gündəliyə əlavə edildi.");
+});
+$("#foodLogList")?.addEventListener("click",e=>{
+ const b=e.target.closest("[data-remove-meal]");if(!b)return;
+ const entries=readTodayFood();entries.splice(Number(b.dataset.removeMeal),1);localStorage.setItem(todayFoodKey(),JSON.stringify(entries));updateFoodLogUI();
+});
+$("#clearFoodLog")?.addEventListener("click",()=>{localStorage.removeItem(todayFoodKey());updateFoodLogUI();toast("Bugünkü qida qeydləri silindi.");});
+function updateHomeDashboard(){
+ const p=getProfile(),days=currentWorkoutDays(),weekdays=chosenWeekdays(),today=(new Date().getDay()+6)%7,idx=weekdays.indexOf(today);
+ const plan=idx>=0?days[idx]:null;
+ $("#planTitle").textContent=plan?plan.title:"İstirahət və bərpa";
+ $("#homePlanDesc").textContent=plan?plan.desc:"Bu gün planlı məşq yoxdur. Yüngül gəzinti və bərpa kifayətdir.";
+ $("#homePlanDuration").textContent=plan?(plan.summary[0]||"—").replace("⏱ ",""):"İstəyə bağlı";
+ $("#homePlanExercises").textContent=plan?plan.items.length:"0";
+ $("#homePlanType").textContent=plan?plan.type:"BƏRPA";
+ const freq=weeklyFrequency(),finished=days.filter((d,i)=>Array.isArray(checked[i])&&checked[i].length>=d.items.length).length;
+ $("#homeWorkoutProgress").textContent=`${Math.min(freq,finished)} / ${freq} məşq`;
+ $("#homeWorkoutBar").style.width=Math.min(100,finished/freq*100)+"%";
+ $("#homeWorkoutHint").textContent=finished>=freq?"Həftəlik məşq hədəfin tamamlanıb.":"Davam et, istirahət günlərini də qrafikdə saxla.";
+ const logs=JSON.parse(localStorage.getItem("vyron-weight-logs")||"[]");
+ if(logs.length)$("#homeWeight").textContent=logs[logs.length-1].kg.toFixed(1)+" kg";
+ else if(p)$("#homeWeight").textContent=p.weight+" kg";
+}
+
 function renderMenu(goal){
  const menus={
  fat:[["Səhər yeməyi","Yumurta, yulaf, qatıq və giləmeyvə","350–450 kcal"],["Ara yemək","Kəsmik və bir porsiya meyvə","150–220 kcal"],["Nahar","Toyuq filesi, qarabaşaq və böyük salat","450–550 kcal"],["Ara yemək","Kefir və badam","150–200 kcal"],["Şam yeməyi","Balıq, tərəvəz və az porsiya kartof","400–500 kcal"]],
  muscle:[["Səhər yeməyi","Yulaf, süd, yumurta və banan","550–650 kcal"],["Ara yemək","Qatıq, qoz və meyvə","250–300 kcal"],["Nahar","Toyuq və ya mal əti, düyü və tərəvəz","650–750 kcal"],["Məşqdən sonra","Kəsmik və banan","250–350 kcal"],["Şam yeməyi","Balıq, kartof və salat","550–650 kcal"]],
  recomp:[["Səhər yeməyi","Yumurta, tam taxıllı çörək və tərəvəz","400–500 kcal"],["Ara yemək","Qatıq və meyvə","150–220 kcal"],["Nahar","Toyuq, düyü və tərəvəz","500–600 kcal"],["Ara yemək","Kəsmik və bir ovuc qoz","200–250 kcal"],["Şam yeməyi","Balıq və ya paxlalı, salat və kartof","450–550 kcal"]]
  };
- $("#dailyMenu").innerHTML=menus[goal].map(x=>`<div class="meal"><div><b>${x[0]}</b><small>${x[1]}</small></div><strong>${x[2]}</strong></div>`).join("");
+ $("#dailyMenu").innerHTML=menus[goal].map(x=>`<div class="meal"><div><b>${x[0]}</b><small>${x[1]}</small><small class="meal-note">Zülal + lif + uyğun porsiya balansına diqqət et.</small></div><strong>${x[2]}</strong></div>`).join("");
 }
 function updatePersonalTargets(){
  const p=getProfile();if(!p)return;const t=calculateTargets(p);if(!t)return;
@@ -196,9 +278,9 @@ function updatePersonalTargets(){
  $("#dailyCalorieTarget").textContent=t.calories.toLocaleString("az-AZ");$("#bmrValue").textContent=t.bmr.toLocaleString("az-AZ")+" kcal";$("#tdeeValue").textContent=t.tdee.toLocaleString("az-AZ")+" kcal";
  $("#proteinTarget").textContent=t.protein+" g";$("#carbTarget").textContent=t.carbs+" g";$("#fatTarget").textContent=t.fat+" g";
  $("#calorieAdvice").textContent=p.goal==="fat"?"TDEE-dən təxminən 350 kcal aşağı, mülayim kəsir.":p.goal==="muscle"?"TDEE üzərinə təxminən 200 kcal əlavə olunub.":"Təxmini saxlayıcı kalori; nəticəyə görə tənzimlə.";
- $("#menuGoalBadge").textContent=goalNames[p.goal].toUpperCase();$("#homeCalories").innerHTML=`0 <small>/ ${t.calories.toLocaleString("az-AZ")}</small>`;$("#homeProtein").innerHTML=`0 <small>/ ${t.protein} g</small>`;
- $("#homeCalorieBar").style.width="0%";$("#homeProteinBar").style.width="0%";
- renderMenu(p.goal);updateWater();
+ const goalTip=$("#nutritionGoalTip");if(goalTip)goalTip.textContent=p.goal==="fat"?"Arıqlama: mülayim kalori kəsiri, hər yeməkdə zülal, tərəvəz və lifli karbohidrat seç. Sürətli çəki itkisini hədəfləmə.":p.goal==="muscle"?"Əzələ artırma: kifayət qədər enerji və zülal qəbul et, məşq günlərində karbohidratı kəsmə, bərpaya vaxt ayır.":"Stabil forma: çəkini və enerji səviyyəni izləyərək kalorini tənzimlə, balanslı porsiyalar və davamlı aktivlik saxla.";
+ $("#menuGoalBadge").textContent=goalNames[p.goal].toUpperCase();
+ renderMenu(p.goal);updateWater();updateFoodLogUI();updateHomeDashboard();
 }
 $("#makeDietPlan")?.addEventListener("click",()=>{renderMenu(getProfile()?.goal||"recomp");toast("Menyu məqsədinə uyğun yeniləndi");});
 function completeOnboarding(e){
@@ -249,6 +331,7 @@ function renderSchedule(){
  host.innerHTML=dailySchedule.map((s,i)=>`<div class="schedule-row"><label class="schedule-task">${s.slot}<select data-schedule-task="${i}"><option ${s.task==="Oyanış və su"?"selected":""}>Oyanış və su</option><option ${s.task==="Səhər gəzintisi"?"selected":""}>Səhər gəzintisi</option><option ${s.task==="Qidalanma"?"selected":""}>Qidalanma</option><option ${s.task==="Gəzinti / aktiv fasilə"?"selected":""}>Gəzinti / aktiv fasilə</option><option ${s.task==="Əsas məşq"?"selected":""}>Əsas məşq</option><option ${s.task==="Kardio"?"selected":""}>Kardio</option><option ${s.task==="Bərpa və dartınma"?"selected":""}>Bərpa və dartınma</option><option ${s.task==="Yuxuya hazırlıq"?"selected":""}>Yuxuya hazırlıq</option></select></label><label class="schedule-time">Saat<input type="time" data-schedule-time="${i}" value="${s.time}"></label><label class="schedule-note">Qeyd<input data-schedule-note="${i}" value="${s.note.replace(/"/g,"&quot;")}" maxlength="90"></label></div>`).join("");
 }
 renderSchedule();
+
 $("#dailySchedule")?.addEventListener("change",e=>{
  const el=e.target;const i=Number(el.dataset.scheduleTime??el.dataset.scheduleTask??el.dataset.scheduleNote);
  if(!Number.isNaN(i)&&dailySchedule[i]){if(el.dataset.scheduleTime!==undefined)dailySchedule[i].time=el.value;if(el.dataset.scheduleTask!==undefined)dailySchedule[i].task=el.value;if(el.dataset.scheduleNote!==undefined)dailySchedule[i].note=el.value;}
@@ -265,6 +348,7 @@ function renderWeightLogs(){
 }
 renderWeightLogs();
 $("#addWeightLog")?.addEventListener("click",()=>{const kg=Number($("#weightLogValue").value);if(!kg||kg<30||kg>300){$("#weightLogValue").focus();return;}weightLogs.push({kg,time:$("#weightLogTime").value,date:new Date().toLocaleDateString("az-AZ")});weightLogs=weightLogs.slice(-60);localStorage.setItem("vyron-weight-logs",JSON.stringify(weightLogs));$("#weightLogValue").value="";renderWeightLogs();});
+
 
 function guideSvg(type,name=""){
  const poses={press:{a:"M58 54 L58 31 L43 22 M58 38 L76 25 M58 54 L47 78 M58 54 L72 78",b:"M58 54 L58 31 L43 8 M58 38 L76 11 M58 54 L47 78 M58 54 L72 78",eq:'<path d="M30 8 H86 M30 4 V12 M86 4 V12"/>',label:"İTƏLƏ"},pull:{a:"M58 54 L58 31 L43 22 M58 38 L76 25 M58 54 L47 78 M58 54 L72 78",b:"M58 54 L58 31 L43 42 M58 38 L76 42 M58 54 L47 78 M58 54 L72 78",eq:'<path d="M58 2 V13 M42 13 H74 M58 13 V25"/>',label:"ÇƏK"},squat:{a:"M58 54 L58 31 L43 22 M58 38 L76 25 M58 54 L47 78 M58 54 L72 78",b:"M58 49 L58 31 L43 22 M58 38 L76 25 M58 49 L39 67 L31 67 M58 49 L76 67 L84 67",eq:'<path d="M28 81 H88"/>',label:"ÇÖMBƏL"},hinge:{a:"M58 54 L58 31 L43 22 M58 38 L76 25 M58 54 L47 78 M58 54 L72 78",b:"M58 39 L78 28 L92 25 M72 34 L84 43 M58 39 L47 78 M58 39 L72 78",eq:'<path d="M85 42 V68 M78 42 H92"/>',label:"OMBANI ARXAYA"},curl:{a:"M58 54 L58 31 L43 22 M58 38 L76 25 M58 54 L47 78 M58 54 L72 78",b:"M58 54 L58 31 L43 22 M58 38 L72 10 M58 54 L47 78 M58 54 L72 78",eq:'<path d="M72 10 L79 10"/>',label:"BÜK"},raise:{a:"M58 54 L58 31 L43 22 M58 38 L76 25 M58 54 L47 78 M58 54 L72 78",b:"M58 54 L58 31 L28 30 M58 31 L88 30 M58 54 L47 78 M58 54 L72 78",eq:'<path d="M24 25 L24 35 M92 25 L92 35"/>',label:"QALDIR"},fly:{a:"M58 54 L58 31 L43 22 M58 38 L76 25 M58 54 L47 78 M58 54 L72 78",b:"M58 54 L58 31 L25 18 M58 31 L91 18 M58 54 L47 78 M58 54 L72 78",eq:'<path d="M22 15 L28 21 M94 15 L88 21"/>',label:"AÇ"},row:{a:"M58 42 L72 25 L43 22 M62 37 L78 45 M58 42 L47 78 M58 42 L72 78",b:"M58 42 L72 25 L43 22 M62 37 L67 22 M58 42 L47 78 M58 42 L72 78",eq:'<path d="M77 22 L92 22"/>',label:"KÜRƏYƏ ÇƏK"},pushdown:{a:"M58 54 L58 31 L43 22 M58 38 L76 25 M58 54 L47 78 M58 54 L72 78",b:"M58 54 L58 31 L43 22 M58 38 L76 57 M58 54 L47 78 M58 54 L72 78",eq:'<path d="M76 2 V17 M72 17 H80"/>',label:"AŞAĞI İTƏLƏ"},legs:{a:"M58 54 L58 31 L43 22 M58 38 L76 25 M58 54 L47 78 M58 54 L72 78",b:"M58 54 L58 31 L43 22 M58 38 L76 25 M58 54 L43 69 M58 54 L78 69",eq:'<path d="M18 82 H100"/>',label:"AYAQLARI İŞLƏT"},core:{a:"M30 52 L58 42 L86 52 M42 52 L42 70 M74 52 L74 70",b:"M30 52 L58 42 L86 52 M42 52 L34 68 M74 52 L82 68",eq:'<path d="M18 76 H98"/>',label:"CORE STABİLLİYİ"},cardio:{a:"M58 54 L58 31 L43 22 M58 38 L76 25 M58 54 L47 78 M58 54 L72 78",b:"M58 54 L58 31 L43 22 M58 38 L76 25 M58 54 L35 70 M58 54 L82 70",eq:'<path d="M16 82 H100"/>',label:"RİTMİ QORU"}};

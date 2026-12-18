@@ -51,28 +51,35 @@
     <section id="home" class="screen active">
       <p class="eyebrow" id="today"></p>
       <h1>Günün mübarək! 👋</h1>
-      <p class="muted">Bu gün hədəflərinə doğru bir addım da at.</p>
+      <p class="muted">Bu gün üçün planın və gündəlik irəliləyişin.</p>
       <article class="hero">
-        <div class="tag">✦ DAILY PLAN</div>
-        <h2 id="planTitle">Sinə + triceps</h2>
-        <p>Əzələ inkişafı üçün planlaşdırılmış məşq.</p>
-        <div class="stats"><div><b>55 dəq</b><small>Müddət</small></div><div><b>6</b><small>Hərəkət</small></div><div><b>320</b><small>Kcal*</small></div></div>
-        <button class="primary" data-go="workout">Məşqə başla <span>→</span></button>
+        <div class="tag">✦ BUGÜNKÜ PLAN</div>
+        <h2 id="planTitle">Məşq planın</h2>
+        <p id="homePlanDesc">Həftəlik qrafikinə uyğun məşq və ya bərpa günü.</p>
+        <div class="stats"><div><b id="homePlanDuration">—</b><small>Müddət</small></div><div><b id="homePlanExercises">—</b><small>Hərəkət</small></div><div><b id="homePlanType">—</b><small>Plan</small></div></div>
+        <button class="primary" data-go="workout">Məşq planına keç <span>→</span></button>
       </article>
-      <h3>Gündəlik göstəricilər</h3>
+      <div class="home-section-head"><h3>Gündəlik göstəricilər</h3><button class="text-link" data-go="nutrition">Qidalanmaya keç →</button></div>
       <div class="grid">
-        <article class="metric"><div class="metric-icon orange">ϟ</div><b id="homeCalories">0 <small>/ 0</small></b><p>Gündəlik kalori hədəfi</p><div class="bar"><i id="homeCalorieBar" style="width:0%"></i></div></article>
-        <article class="metric"><div class="metric-icon green">◆</div><b id="homeProtein">0 <small>/ 0 g</small></b><p>Protein hədəfi</p><div class="bar"><i id="homeProteinBar" style="width:0%"></i></div></article>
-        <article class="metric"><div class="metric-icon blue">◉</div><b id="waterCount">0 / 0 L</b><p>Gündəlik su hədəfi</p><div class="water-actions"><button id="waterMinus">−250 ml</button><button id="waterPlus">+250 ml</button></div></article>
-        <article class="metric"><div class="metric-icon green">⚖</div><b id="homeWeight">75 kg</b><p>Son qeyd edilən çəki</p></article>
+        <article class="metric"><div class="metric-icon orange">ϟ</div><b id="homeCalories">0 <small>/ 0</small></b><p>Qəbul edilən kalori</p><div class="bar"><i id="homeCalorieBar" style="width:0%"></i></div></article>
+        <article class="metric"><div class="metric-icon green">◆</div><b id="homeProtein">0 <small>/ 0 g</small></b><p>Protein</p><div class="bar"><i id="homeProteinBar" style="width:0%"></i></div></article>
+        <article class="metric"><div class="metric-icon blue">◉</div><b id="waterCount">0 / 0 L</b><p>Su qəbulu</p><div class="water-actions"><button id="waterMinus">−250 ml</button><button id="waterPlus">+250 ml</button></div></article>
+        <article class="metric"><div class="metric-icon green">⚖</div><b id="homeWeight">— kg</b><p>Son qeyd edilən çəki</p></article>
       </div>
-      <p class="footnote">* Kalori və qida rəqəmləri hazırda nümunə məlumatlarıdır.</p>
+      <article class="home-progress-card"><div><b>Həftəlik məşq hədəfi</b><span id="homeWorkoutProgress">0 / 3 məşq</span></div><div class="bar"><i id="homeWorkoutBar" style="width:0%"></i></div><small id="homeWorkoutHint">Məşq günlərini profilinə uyğun seç.</small></article>
     </section>
 
     <section id="workout" class="screen">
       <p class="eyebrow">FƏRDİ MƏŞQ PROQRAMI</p><h1>Məşq planı</h1>
       <p class="muted">Əzələ qruplarına bölünmüş güc məşqləri və kardio günləri.</p><p class="training-level-note">Başlanğıc çəki profilinə görə təxmin edilir. Hər hərəkət üçün öz işçi çəkini daxil edib yadda saxlaya bilərsən.</p>
-      <div class="training-goal"><span class="tag">SPLIT TRAINING</span><h3>Həftəlik məşq bölgüsü</h3><small>Hədəf: əzələ inkişafı + dözümlülük</small></div>
+      <div class="training-goal"><span class="tag">SPLIT TRAINING</span><h3>Həftəlik məşq bölgüsü</h3><small id="weeklyPlanSummary">Həftədə 3 məşq günü seç.</small></div>
+      <section class="weekly-settings">
+        <div class="section-heading"><div><span class="tag">PLAN SETTINGS</span><h3>Məşq günlərini tənzimlə</h3></div></div>
+        <label>Həftəlik məşq sayı<select id="weeklyFrequency"><option value="3">3 gün</option><option value="4">4 gün</option><option value="5">5 gün</option></select></label>
+        <p class="muted">Məşq etmək istədiyin həftə günlərini seç. Seçim sayı yuxarıdakı rəqəmə uyğun olmalıdır.</p>
+        <div id="weekdayPicker" class="weekday-picker"></div>
+        <button class="primary full" id="saveWeeklyPlan">Həftəlik planı yadda saxla</button>
+      </section>
       <div class="week-strip" id="weekStrip">
         <button class="day-chip active" data-day="0"><b>B.e</b><small>Sinə</small></button><button class="day-chip" data-day="1"><b>Ç.a</b><small>Kürək</small></button><button class="day-chip" data-day="2"><b>Ç</b><small>Kardio</small></button><button class="day-chip" data-day="3"><b>C.a</b><small>Çiyin</small></button><button class="day-chip" data-day="4"><b>C</b><small>Qol</small></button><button class="day-chip" data-day="5"><b>Ş</b><small>Ayaq</small></button><button class="day-chip" data-day="6"><b>B</b><small>Bərpa</small></button>
       </div>
@@ -85,12 +92,23 @@
         <p class="footnote">Seçimləri həftəlik planına əlavə et. Yeni idmana yüngül başla, intensivliyi tədricən artır.</p>
       </section>
       <div id="exerciseList"></div><div class="cardio-note" id="cardioNote" hidden></div>
+      <section class="vyron-schedule">
+        <div class="section-heading"><div><span class="tag">DAILY SCHEDULE</span><h3>Günlük rejim</h3></div></div>
+        <p class="muted">Günün fəaliyyət saatlarını öz rejiminə uyğun dəyiş.</p>
+        <div id="dailySchedule"></div><button class="primary full" id="saveSchedule">Qrafiki yadda saxla</button>
+      </section>
+      <section class="weight-tracker">
+        <span class="tag">BODY WEIGHT TRACKER</span><h3>Çəki dəyişiklikləri</h3>
+        <div class="weight-entry-grid"><label>Çəki (kq)<input id="weightLogValue" type="number" min="30" max="300" step="0.1" placeholder="75.0"></label><label>Ölçüm vaxtı<select id="weightLogTime"><option>Səhər</option><option>Günorta</option><option>Axşam</option></select></label></div>
+        <button class="primary full" id="addWeightLog">Ölçümü əlavə et</button><div id="weightChart" class="weight-chart"></div><div id="weightHistory" class="weight-history"></div>
+      </section>
       <button class="primary full" id="finishWorkout">Günün məşqini tamamla</button>
       <p class="footnote">Ağır çəkilərdə texnika və təhlükəsizlik əsasdır. Ağrı, başgicəllənmə və ya qeyri-adi narahatlıq olarsa məşqi dayandır.</p>
     </section>
 
     <section id="nutrition" class="screen">
       <p class="eyebrow">ŞƏXSİ QİDALANMA SİSTEMİ</p><h1>Qidalanma</h1><p class="muted" id="nutritionGoalText">Məqsədinə uyğun gündəlik kalori və makro hədəflərin.</p>
+      <article class="nutrition-guidance"><span class="tag">SƏNİN MƏQSƏDİN</span><p id="nutritionGoalTip">Profil məlumatlarına uyğun qidalanma tövsiyələri.</p><small>Bu hesablamalar təxminidir; tibbi və dietoloji diaqnoz deyil.</small></article>
       <article class="calorie-card nutrition-calorie">
         <div class="calorie-head"><small>GÜNLÜK KALORİ HƏDƏFİ</small><span class="tag" id="calorieMethod">TƏXMİNİ HESAB</span></div>
         <strong><span id="dailyCalorieTarget">—</span> <em>kcal / gün</em></strong>
@@ -103,6 +121,24 @@
         <div><b id="carbTarget">—</b><small>Karbohidrat / gün</small><div class="mini-track"><i id="carbTrack"></i></div></div>
         <div><b id="fatTarget">—</b><small>Yağ / gün</small><div class="mini-track"><i id="fatTrack"></i></div></div>
       </div>
+      <section class="food-log-panel">
+        <div class="section-heading"><div><span class="tag">FOOD DIARY</span><h3>Gündəlik qida gündəliyi</h3></div><span id="foodLogDate" class="tag"></span></div>
+        <p class="muted">Yediklərini əlavə et. Kalori və makrolar gündəlik göstəricilərə hesablanacaq.</p>
+        <div class="food-log-form">
+          <label>Yemək vaxtı<select id="mealType"><option>Səhər yeməyi</option><option>Ara yemək</option><option>Nahar</option><option>Məşqdən sonra</option><option>Şam yeməyi</option></select></label>
+          <label>Qida adı<input id="mealName" type="text" placeholder="Məs. 150 q toyuq filesi"></label>
+          <div class="macro-input-grid">
+            <label>Kalori (kcal)<input id="mealCalories" type="number" min="0" max="3000" placeholder="250"></label>
+            <label>Protein (g)<input id="mealProtein" type="number" min="0" max="300" placeholder="25"></label>
+            <label>Karbohidrat (g)<input id="mealCarbs" type="number" min="0" max="500" placeholder="30"></label>
+            <label>Yağ (g)<input id="mealFat" type="number" min="0" max="300" placeholder="8"></label>
+          </div>
+          <button class="primary full" id="addMeal">Qidanı gündəliyə əlavə et</button>
+        </div>
+        <div class="food-totals" id="foodLogTotals"></div>
+        <div id="foodLogList" class="food-log-list"></div>
+        <button class="secondary full" id="clearFoodLog">Bugünkü qeydləri sıfırla</button>
+      </section>
       <div class="water-panel">
         <div class="water-top"><div><span class="tag">HYDRATION TRACKER</span><h3>Su balansın</h3><p class="muted">Gün ərzində su qəbulunu izlə.</p></div><div class="water-drop">💧</div></div>
         <div class="water-gauge"><div class="water-gauge-inner"><strong id="waterLitres">0.0 L</strong><small id="waterGoalText">/ 0.0 L hədəf</small><span id="waterPercent">0%</span></div></div>
@@ -112,7 +148,8 @@
         <p class="water-tip">💡 Su ehtiyacı hava, aktivlik və sağlamlıq vəziyyətinə görə dəyişir. Susuzluq hissini və məşq zamanı maye itkisini nəzərə al.</p>
       </div>
       <div class="diet-planner">
-        <div class="section-heading"><h3>Gündəlik menyun</h3><span class="tag" id="menuGoalBadge">ŞƏXSİ PLAN</span></div>
+        <div class="section-heading"><div><span class="tag">SAMPLE MEAL PLAN</span><h3>Gündəlik menyun</h3></div><span class="tag" id="menuGoalBadge">ŞƏXSİ PLAN</span></div>
+        <p class="muted">Nümunə porsiyalar və yemək ideyalarıdır. Məhsulun çəkisi və hazırlanma üsulu qida dəyərlərini dəyişir.</p>
         <div id="dailyMenu"></div>
         <button class="primary full" id="makeDietPlan">✦ Menyunu yenilə</button>
       </div>
@@ -152,6 +189,18 @@
       <button class="nav-item" data-tab="profile"><span>○</span>Profil</button>
     </nav>
   </main>
+  <div id="exerciseModal" class="exercise-modal" hidden>
+    <div class="exercise-modal-backdrop" data-close-exercise></div>
+    <article class="exercise-modal-card">
+      <button type="button" class="exercise-modal-close" data-close-exercise aria-label="Bağla">×</button>
+      <span class="tag">EXERCISE GUIDE</span><h2 id="exerciseModalTitle">Hərəkət</h2>
+      <p id="exerciseMuscles" class="muted"></p><div id="exerciseVisual"></div>
+      <h3>Başlanğıc mövqeyi</h3><p id="exerciseSetup"></p><p id="exerciseQuickTip" class="exercise-quick-tip"></p>
+      <h3>İcra qaydası</h3><ol id="exerciseSteps"></ol><h3>Nəfəsalma</h3><p id="exerciseBreathing"></p>
+      <h3>Yayılmış səhvlər</h3><ul id="exerciseMistakes"></ul><p id="exerciseSafety" class="footnote"></p>
+      <button type="button" class="primary full" data-close-exercise>Bağla</button>
+    </article>
+  </div>
   <div id="toast" class="toast" role="status"></div>
   <script src="app.js"></script>
 </body>
