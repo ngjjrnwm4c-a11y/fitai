@@ -165,38 +165,7 @@ function loadProfile(){const p=JSON.parse(localStorage.getItem("fitai-profile")|
 const d=new Date();$("#today").textContent=d.toLocaleDateString("az-AZ",{day:"numeric",month:"long",year:"numeric"}).toUpperCase();renderExercises();renderWeekdayPicker();loadProfile();updatePersonalTargets();updateWater();updateFoodLogUI();updateHomeDashboard();
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 
-// Diet planner and food-photo analysis prototype.
-let selectedFoodImage = null;
-const foodPhotoInput = $("#foodPhoto");
-if (foodPhotoInput) {
-  foodPhotoInput.addEventListener("change", () => {
-    const file = foodPhotoInput.files && foodPhotoInput.files[0];
-    if (!file) return;
-    if (!file.type.startsWith("image/")) { toast("Zəhmət olmasa şəkil faylı seç."); return; }
-    if (file.size > 12 * 1024 * 1024) { toast("Şəkil 12 MB-dan kiçik olmalıdır."); foodPhotoInput.value=""; return; }
-    selectedFoodImage = file;
-    const preview = $("#foodPreview");
-    preview.src = URL.createObjectURL(file);
-    preview.hidden = false;
-    $("#analyzeFood").disabled = false;
-    $("#foodAnalysis").textContent = "Şəkil yükləndi. Yeməyin adını və porsiya miqdarını qeyd et, sonra analiz düyməsinə bas.";
-  });
-}
-const analyzeFoodButton = $("#analyzeFood");
-if (analyzeFoodButton) {
-  analyzeFoodButton.addEventListener("click", () => {
-    if (!selectedFoodImage) return;
-    const description = $("#foodDescription").value.trim();
-    const portion = $("#foodPortion").value.trim();
-    $("#foodAnalysis").textContent =
-      "Şəkil analiz üçün hazırdır.\n" +
-      (description ? "Yemək: " + description + "\n" : "") +
-      (portion ? "Porsiya: " + portion + "\n" : "") +
-      "\nHazırkı prototip şəkli seçir və məlumatları toplayır, lakin real AI görüntü analizi hələ qoşulmayıb. Dəqiq kalori, protein, karbohidrat və yağ hesablaması üçün şəkil təhlükəsiz backend üzərindən multimodal AI modelinə göndərilməlidir. API açarını iPhone tətbiqinin içində saxlamaq olmaz.";
-    toast("Şəkil analiz üçün hazırlandı");
-  });
-}
-
+// Qida gündəliyi yalnız əl ilə daxil edilən qida məlumatları ilə işləyir.
 function getProfile(){return JSON.parse(localStorage.getItem("fitai-profile")||"null");}
 function calculateTargets(p){
  const age=Number(p.age),height=Number(p.height),weight=Number(p.weight),factor=Number(p.activity||1.375);
