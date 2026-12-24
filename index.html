@@ -45,12 +45,12 @@
   <main class="app">
     <header class="topbar">
       <div class="brand"><div class="brand-icon">✦</div><div><b>VY<span>RON</span></b><small>YOUR PERSONAL FITNESS SYSTEM</small></div></div>
-      <div class="status">● DEMO</div>
+      
     </header>
 
     <section id="home" class="screen active">
       <p class="eyebrow" id="today"></p>
-      <h1>Günün mübarək! 👋</h1>
+      <h1 id="homeGreeting">Sağlam qal, güclü ol! 👋</h1>
       <p class="muted">Bu gün üçün planın və gündəlik irəliləyişin.</p>
       <article class="hero">
         <div class="tag">✦ BUGÜNKÜ PLAN</div>
@@ -67,13 +67,7 @@
         <article class="metric"><div class="metric-icon green">⚖</div><b id="homeWeight">— kg</b><p>Son qeyd edilən çəki</p></article>
       </div>
       <article class="home-progress-card"><div><b>Həftəlik məşq hədəfi</b><span id="homeWorkoutProgress">0 / 3 məşq</span></div><div class="bar"><i id="homeWorkoutBar" style="width:0%"></i></div><small id="homeWorkoutHint">Məşq günlərini profilinə uyğun seç.</small></article>
-      <div class="home-section-head"><h3>Tövsiyələr</h3></div>
-      <section class="sport-recommendations">
-        <span class="tag">ACTIVITY MATCH</span><h3>Məqsədinə uyğun idman növləri</h3>
-        <p class="muted" id="sportGoalIntro">Məqsədinə uyğun alternativ aktivliklər.</p>
-        <div id="sportRecommendationList" class="sport-grid"></div>
-        <p class="footnote">Seçimləri həftəlik planına əlavə et. Yeni idmana yüngül başla, intensivliyi tədricən artır.</p>
-      </section>
+
     </section>
 
     <section id="workout" class="screen">
@@ -93,11 +87,7 @@
       <div class="workout-day-heading"><div><p class="eyebrow" id="workoutDayLabel">1-Cİ GÜN · PUSH</p><h2 id="workoutDayTitle">Sinə + triceps</h2><p id="workoutDayDesc" class="muted">Sinə və arxa qol əzələləri</p></div><span class="tag" id="workoutDayType">GÜC</span></div>
       <div class="workout-summary" id="workoutSummary"></div>
       <div id="exerciseList"></div><div class="cardio-note" id="cardioNote" hidden></div>
-      <section class="vyron-schedule">
-        <div class="section-heading"><div><span class="tag">DAILY SCHEDULE</span><h3>Günlük rejim</h3></div></div>
-        <p class="muted">Günün fəaliyyət saatlarını öz rejiminə uyğun dəyiş.</p>
-        <div id="dailySchedule"></div><button class="primary full" id="saveSchedule">Qrafiki yadda saxla</button>
-      </section>
+
       <section class="weight-tracker">
         <span class="tag">BODY WEIGHT TRACKER</span><h3>Çəki dəyişiklikləri</h3>
         <div class="weight-entry-grid"><label>Çəki (kq)<input id="weightLogValue" type="number" min="30" max="300" step="0.1" placeholder="75.0"></label><label>Ölçüm vaxtı<select id="weightLogTime"><option>Səhər</option><option>Günorta</option><option>Axşam</option></select></label></div>
@@ -105,6 +95,13 @@
       </section>
       <button class="primary full" id="finishWorkout">Günün məşqini tamamla</button>
       <p class="footnote">Ağır çəkilərdə texnika və təhlükəsizlik əsasdır. Ağrı, başgicəllənmə və ya qeyri-adi narahatlıq olarsa məşqi dayandır.</p>
+      <div class="home-section-head"><h3>Tövsiyələr</h3></div>
+      <section class="sport-recommendations">
+        <span class="tag">ACTIVITY MATCH</span><h3>Məqsədinə uyğun idman növləri</h3>
+        <p class="muted" id="sportGoalIntro">Məqsədinə uyğun alternativ aktivliklər.</p>
+        <div id="sportRecommendationList" class="sport-grid"></div>
+        <p class="footnote">Seçimləri həftəlik planına əlavə et. Yeni idmana yüngül başla, intensivliyi tədricən artır.</p>
+      </section>
     </section>
 
     <section id="nutrition" class="screen">
@@ -127,13 +124,12 @@
         <p class="muted">Yediklərini əlavə et. Kalori və makrolar gündəlik göstəricilərə hesablanacaq.</p>
         <div class="food-log-form">
           <label>Yemək vaxtı<select id="mealType"><option>Səhər yeməyi</option><option>Ara yemək</option><option>Nahar</option><option>Məşqdən sonra</option><option>Şam yeməyi</option></select></label>
-          <label>Qida adı<input id="mealName" type="text" placeholder="Məs. 150 q toyuq filesi"></label>
           <div class="macro-input-grid">
-            <label>Kalori (kcal)<input id="mealCalories" type="number" min="0" max="3000" placeholder="250"></label>
             <label>Protein (g)<input id="mealProtein" type="number" min="0" max="300" placeholder="25"></label>
             <label>Karbohidrat (g)<input id="mealCarbs" type="number" min="0" max="500" placeholder="30"></label>
             <label>Yağ (g)<input id="mealFat" type="number" min="0" max="300" placeholder="8"></label>
           </div>
+          <p class="auto-calorie">Hesablanan kalori: <strong id="mealCaloriesPreview">0 kcal</strong> <small>(Protein × 4) + (Karbohidrat × 4) + (Yağ × 9)</small></p>
           <button class="primary full" id="addMeal">Qidanı gündəliyə əlavə et</button>
         </div>
         <div class="food-totals" id="foodLogTotals"></div>
@@ -160,14 +156,18 @@
     <section id="profile" class="screen">
       <p class="eyebrow">FƏRDİ PARAMETRLƏR</p><h1>Profilim</h1>
       <form id="profileForm" class="profile-card">
+        <label>Ad<input id="name" type="text" placeholder="Adın" autocomplete="given-name" required></label>
+        <label>Soyad<input id="surname" type="text" placeholder="Soyadın" autocomplete="family-name" required></label>
+        <label>E-poçt<input id="email" type="email" placeholder="mail@example.com" autocomplete="email"></label>
+        <label>Telefon nömrəsi<input id="phone" type="tel" placeholder="+994 XX XXX XX XX" autocomplete="tel"></label>
         <label>Yaş<input id="age" type="number" min="13" max="100" value="23" required></label>
         <label>Boy (sm)<input id="height" type="number" min="100" max="230" value="178" required></label>
         <label>Çəki (kq)<input id="weight" type="number" min="30" max="300" step="0.1" value="75" required></label>
         <label>Cins<select id="gender"><option value="male">Kişi</option><option value="female">Qadın</option><option value="male">Digər / qeyd etmək istəmirəm</option></select></label>
         <label>Aktivlik səviyyəsi<select id="activity"><option value="1.2">Aşağı</option><option value="1.375" selected>Orta</option><option value="1.55">Yüksək</option><option value="1.725">Çox yüksək</option></select></label>
         <label>Əsas məqsəd<select id="goal"><option value="fat">Arıqlamaq</option><option value="muscle">Bədən yığmaq</option><option value="recomp">Formada qalmaq</option></select></label>
-        <button class="primary full">Məlumatları yadda saxla</button>
               <label>Məşq təcrübəsi<select id="trainingExperience"><option value="beginner">Təcrübəm yoxdur</option><option value="novice">6 aydan az</option><option value="intermediate">6 ay – 2 il</option><option value="advanced">2 ildən çox</option></select></label>
+        <button class="primary full">Məlumatları yadda saxla</button>
 </form>
       <p class="footnote">Məlumatlar bu cihazın brauzer yaddaşında saxlanılır. Tibbi qərarlar üçün istifadə edilməməlidir.</p>
     </section>
