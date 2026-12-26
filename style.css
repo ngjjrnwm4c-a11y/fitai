@@ -49,3 +49,5 @@
 @media(max-width:390px){.food-totals{grid-template-columns:repeat(2,minmax(0,1fr))}.weekday-picker{grid-template-columns:1fr}}
 
 .auto-calorie{margin:12px 0;padding:13px;background:#17251a;border:1px solid #304532;border-radius:12px;color:#c5d2c5;font-size:12px}.auto-calorie strong{display:block;color:var(--lime);font-size:21px;margin:5px 0}.auto-calorie small{display:block;color:var(--muted);font-size:10px}
+
+.exercise .load-entry{display:flex;align-items:center;gap:10px;margin-top:10px}.exercise .load-entry input{width:100px;height:40px;padding:6px 10px;font-size:18px;font-weight:700;text-align:center;background:#121a15;color:var(--text);border:1px solid #50664e;border-radius:10px}
