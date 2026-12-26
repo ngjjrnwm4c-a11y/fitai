@@ -1,6 +1,8 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 function isPremium(){return localStorage.getItem("vyron-premium-test")==="1";}
 let toastTimer;
+function trialOver(){let t=Number(localStorage.getItem("vyron-trial-start"));if(!t){t=Date.now();localStorage.setItem("vyron-trial-start",t);}return Date.now()-t>7*864e5;}
+function workoutLocked(){return !isPremium()&&trialOver();}
 function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2500);}
 function weekKey(){const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return d.toDateString();}
 if(localStorage.getItem("vyron-week")!==weekKey()){localStorage.removeItem("fitai-checks-by-day");localStorage.setItem("vyron-week",weekKey());}
@@ -27,7 +29,7 @@ const weekShort=["B.e","Ç.a","Ç","C.a","C","Ş","B"];
 function weeklyFrequency(){const n=Number(localStorage.getItem("vyron-weekly-frequency")||3);if(!isPremium())return 3;return [3,4,5].includes(n)?n:3;}
 function chosenWeekdays(){const saved=JSON.parse(localStorage.getItem("vyron-training-weekdays")||"null");if(Array.isArray(saved)&&saved.length===weeklyFrequency())return saved;const defaults={3:[0,2,4],4:[0,1,3,5],5:[0,1,2,4,5]};return defaults[weeklyFrequency()]||defaults[3];}
 function selectedWorkoutIndices(goal,count){if(goal==="fat"){return ({3:[0,2,4],4:[0,1,2,4],5:[0,1,2,4,5]})[count];}return ({3:[0,1,5],4:[0,1,3,5],5:[0,1,2,3,5]})[count];}
-function currentWorkoutDays(){const p=JSON.parse(localStorage.getItem("fitai-profile")||"null");const source=p?.goal==="fat"?fatWorkoutDays:workoutDays;return selectedWorkoutIndices(p?.goal||"recomp",weeklyFrequency()).map(i=>source[i]);}
+function currentWorkoutDays(){const p=JSON.parse(localStorage.getItem("fitai-profile")||"null");const source=p?.goal==="fat"?fatWorkoutDays:workoutDays;if(p?.gender==="female"&&p.goal!=="fat")return ({3:[5,1,5],4:[5,0,5,1],5:[5,0,5,1,3]})[weeklyFrequency()].map(i=>source[i]);return selectedWorkoutIndices(p?.goal||"recomp",weeklyFrequency()).map(i=>source[i]);}
 let selectedWorkoutDay=0;
 let checked=JSON.parse(localStorage.getItem("fitai-checks-by-day")||"{}");
 let personalLoads=JSON.parse(localStorage.getItem("vyron-personal-loads")||"{}");
@@ -47,7 +49,7 @@ function suggestedWorkingLoad(name){
  const f=loadFactors[name];if(f===0)return "Bədən çəkisi ilə";
  const exp=p.trainingExperience||"beginner";
  const factor={beginner:0.70,novice:0.85,intermediate:1,advanced:1.10}[exp]||0.70;
- const kg=Number(p.weight)*f*factor;
+ const kg=Number(p.weight)*f*factor*(p.gender==="female"?0.65:1);
  const perHand=["Incline Dumbbell Press","Chest-Supported Row","Dumbbell Curl","Seated Shoulder Press","Dumbbell Shoulder Press","Dumbbell Lateral Raise","Dumbbell Shrug","Hammer Curl","Dumbbell Romanian Deadlift","Step-up"].includes(name);
  const step=kg<5?0.5:2.5;
  const value=Math.max(1,Math.round(kg/step)*step);
@@ -123,6 +125,7 @@ function renderExercises(){
  row.querySelector(".load-up").addEventListener("click",()=>{loadInput.value=((Number(loadInput.value)||0)+0.5).toFixed(1);saveLoad();});
 row.querySelector('input[type="checkbox"]').addEventListener("change",ev=>{const current=checked[selectedWorkoutDay]||[];checked[selectedWorkoutDay]=ev.target.checked?[...current,i]:current.filter(x=>x!==i);localStorage.setItem("fitai-checks-by-day",JSON.stringify(checked));updateProgress();updateHomeDashboard()});if(!isPremium()){row.querySelectorAll(".personal-load-input,.load-down,.load-up").forEach(x=>x.disabled=true);row.querySelector(".load-hint").textContent="🔒 Çəkini yadda saxlamaq Premium-dadır"+(estimate?" · "+estimate:"");}list.append(row)});
  const note=$("#cardioNote");if(day.note){note.hidden=false;note.textContent=day.note}else{note.hidden=true;note.textContent=""}updateProgress();
+ if(workoutLocked())list.innerHTML='<p class="muted">Pulsuz həftə bitib. Davam etmək üçün Premium alın.</p><button type="button" class="primary full" data-premium>Premium · $1.99</button>';
 }
 $("#weekStrip")?.addEventListener("click",e=>{const b=e.target.closest("[data-day]");if(!b)return;selectedWorkoutDay=Number(b.dataset.day);renderExercises();});
 renderExercises();
@@ -346,4 +349,4 @@ function closePremium(){$("#premiumModal").hidden=true;document.body.classList.r
 document.addEventListener("click",e=>{if(e.target.closest("[data-premium]"))openPremium();if(e.target.closest("[data-close-premium]"))closePremium();});
 $("#buyPremium").addEventListener("click",()=>{localStorage.setItem("vyron-premium-test","1");closePremium();renderWeekdayPicker();renderExercises();renderMenu(getProfile()?.goal||"recomp");updateHomeDashboard();toast("Premium açıldı (test).");});
 $("#restorePremium").addEventListener("click",()=>toast("Bərpa mağaza versiyasında işləyəcək."));
-$("#finishWorkout").addEventListener("click",()=>{checked[selectedWorkoutDay]=currentWorkoutDays()[selectedWorkoutDay].items.map((_,i)=>i);localStorage.setItem("fitai-checks-by-day",JSON.stringify(checked));renderExercises();updateHomeDashboard();toast("Məşq tamamlandı ✓");});
+$("#finishWorkout").addEventListener("click",()=>{if(workoutLocked()){openPremium();return;}checked[selectedWorkoutDay]=currentWorkoutDays()[selectedWorkoutDay].items.map((_,i)=>i);localStorage.setItem("fitai-checks-by-day",JSON.stringify(checked));renderExercises();updateHomeDashboard();toast("Məşq tamamlandı ✓");});
