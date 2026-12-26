@@ -160,7 +160,7 @@
         <label>Soyad<input id="surname" type="text" placeholder="Soyadın" autocomplete="family-name" required></label>
         <label>E-poçt<input id="email" type="email" placeholder="mail@example.com" autocomplete="email"></label>
         <label>Telefon nömrəsi<input id="phone" type="tel" placeholder="+994 XX XXX XX XX" autocomplete="tel"></label>
-        <label>Yaş<input id="age" type="number" min="13" max="100" value="23" required></label>
+        <label>Yaş<input id="age" type="number" min="18" max="100" value="23" required></label>
         <label>Boy (sm)<input id="height" type="number" min="100" max="230" value="178" required></label>
         <label>Çəki (kq)<input id="weight" type="number" min="30" max="300" step="0.1" value="75" required></label>
         <label>Cins<select id="gender"><option value="male">Kişi</option><option value="female">Qadın</option><option value="male">Digər / qeyd etmək istəmirəm</option></select></label>
@@ -191,6 +191,18 @@
       <h3>İcra qaydası</h3><ol id="exerciseSteps"></ol><h3>Nəfəsalma</h3><p id="exerciseBreathing"></p>
       <h3>Yayılmış səhvlər</h3><ul id="exerciseMistakes"></ul><p id="exerciseSafety" class="footnote"></p>
       <button type="button" class="primary full" data-close-exercise>Bağla</button>
+    </article>
+  </div>
+  <div id="premiumModal" class="exercise-modal" hidden>
+    <div class="exercise-modal-backdrop" data-close-premium></div>
+    <article class="exercise-modal-card">
+      <button type="button" class="exercise-modal-close" data-close-premium aria-label="Bağla">×</button>
+      <span class="tag">PREMIUM</span><h2>VYRON Premium · $1.99</h2>
+      <p class="muted">Birdəfəlik ödəniş.</p>
+      <ul><li>4 və 5 günlük planlar</li><li>Alternativ hərəkətlər</li><li>Gündəlik menyu</li><li>İşçi çəkilərin yadda saxlanması</li></ul>
+      <p class="footnote">Test rejimi: real ödəniş alınmır.</p>
+      <button type="button" class="primary full" id="buyPremium">Premium-u aç (test)</button>
+      <button type="button" class="secondary full" id="restorePremium">Alışı bərpa et</button>
     </article>
   </div>
   <div id="toast" class="toast" role="status"></div>
