@@ -1,4 +1,166 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const lang=localStorage.getItem("vyron-lang")||"az";
+const rows=`Əsas|Home|Главная
+Məşq|Workout|Тренировка
+Qida|Food|Питание
+Profil|Profile|Профиль
+Profilim|My profile|Мой профиль
+Qidalanma|Nutrition|Питание
+Məşq planı|Workout plan|План тренировок
+Ad|First name|Имя
+Soyad|Last name|Фамилия
+E-poçt|Email|Эл. почта
+Telefon nömrəsi|Phone|Телефон
+Yaş|Age|Возраст
+Boy (sm)|Height (cm)|Рост (см)
+Çəki (kq)|Weight (kg)|Вес (кг)
+Cins|Sex|Пол
+Kişi|Male|Мужской
+Qadın|Female|Женский
+Aktivlik səviyyəsi|Activity level|Уровень активности
+Gündəlik aktivlik|Daily activity|Активность
+Əsas məqsəd|Main goal|Главная цель
+Arıqlamaq|Lose weight|Похудеть
+Bədən yığmaq|Build muscle|Набрать мышцы
+Formada qalmaq|Stay fit|Держать форму
+Məqsədin nədir?|What is your goal?|Какая у вас цель?
+Məşq təcrübəsi|Training experience|Опыт тренировок
+Mənim planımı hazırla|Create my plan|Составить мой план
+Məlumatları yadda saxla|Save|Сохранить
+Bugünkü plan|Today's plan|План на сегодня
+Məşq planına keç|Go to workout|К тренировке
+Gündəlik göstəricilər|Daily stats|Показатели за день
+Qəbul edilən kalori|Calories eaten|Калории
+Su qəbulu|Water|Вода
+Son qeyd edilən çəki|Last weight|Последний вес
+Həftəlik məşq hədəfi|Weekly goal|Цель недели
+Həftəlik məşq sayı|Workouts per week|Тренировок в неделю
+3 gün|3 days|3 дня
+4 gün|4 days|4 дня
+5 gün|5 days|5 дней
+Həftəlik planı yadda saxla|Save weekly plan|Сохранить план
+Günün məşqini tamamla|Finish workout|Завершить тренировку
+Protein / gün|Protein / day|Белок / день
+Karbohidrat / gün|Carbs / day|Углеводы / день
+Yağ / gün|Fat / day|Жиры / день
+Qidanı gündəliyə əlavə et|Add meal|Добавить еду
+Səhər yeməyi|Breakfast|Завтрак
+Nahar|Lunch|Обед
+Şam yeməyi|Dinner|Ужин
+Ara yemək|Snack|Перекус
+Alışı bərpa et|Restore purchase|Восстановить покупку
+Premium-u aç (test)|Unlock Premium (test)|Открыть Premium (тест)
+Birdəfəlik ödəniş.|One-time payment.|Разовый платёж.
+Test rejimi: real ödəniş alınmır.|Test mode: no real charge.|Тестовый режим: деньги не списываются.
+3, 4 və 5 günlük planlar|3, 4 and 5-day plans|Планы на 3, 4 и 5 дней
+Alternativ hərəkətlər|Alternative exercises|Альтернативные упражнения
+Gündəlik menyu|Daily menu|Меню на день
+İşçi çəkilərin yadda saxlanması|Saved working weights|Сохранение рабочих весов
+Sinə + triceps|Chest + triceps|Грудь + трицепс
+Alternativ hərəkət|Alternative exercise|Альтернативное упражнение
+Əsas hərəkət: |Default: |По умолчанию: 
+İşçi çəki|Working weight|Рабочий вес
+(hər əl)|(per hand)|(на руку)
+Ətraflı bax|See details|Подробнее
+0.5 kq addım|0.5 kg step|Шаг 0,5 кг
+Çəkini azalt|Decrease weight|Уменьшить вес
+Çəkini artır|Increase weight|Увеличить вес
+tamamlandı|completed|выполнено
+Sənin qeyd etdiyin çəki|Your saved weight|Ваш сохранённый вес
+İlk setdə yüngül çəkidən başla|Start light on your first set|Начните с лёгкого веса на первом подходе
+🔒 Çəkini yadda saxlamaq Premium-dadır|🔒 Saving weight is a Premium feature|🔒 Сохранение веса доступно в Premium
+GÜC|STRENGTH|СИЛА
+KARDİO|CARDIO|КАРДИО
+BƏRPA|RECOVERY|ВОССТАНОВЛЕНИЕ
+GÜC + KARDİO|STRENGTH + CARDIO|СИЛА + КАРДИО
+Full body|Full body|Всё тело
+FULL BODY|FULL BODY|ВСЁ ТЕЛО
+ACTIVE|ACTIVE|АКТИВНОСТЬ
+REST|REST|ОТДЫХ
+GÜN|DAY|ДЕНЬ
+dəq|min|мин
+Günün hesabatı|Daily report|Отчёт за день
+Qida|Food|Еда
+Məşq planı|Workout plan|План тренировки
+PDF kitabxanası yüklənmədi, internetini yoxla.|PDF library did not load, check your connection.|Библиотека PDF не загрузилась, проверьте соединение.
+Həftədə|Workouts/week:|Тренировок в неделю:
+məşq|workouts|тренировок
+seçilmiş günlər|selected days|выбранные дни
+Bazar ertəsi|Monday|Понедельник
+Çərşənbə axşamı|Tuesday|Вторник
+Çərşənbə|Wednesday|Среда
+Cümə axşamı|Thursday|Четверг
+Cümə|Friday|Пятница
+Şənbə|Saturday|Суббота
+Bazar|Sunday|Воскресенье
+B.e|Mon|Пн
+Ç.a|Tue|Вт
+Ç|Wed|Ср
+C.a|Thu|Чт
+C|Fri|Пт
+Ş|Sat|Сб
+B|Sun|Вс
+hərəkət|exercises|упражнений
+blok|block|блок
+Orta-yüksək|Medium-high|Средне-высокая
+Aşağı-orta|Low-medium|Низко-средняя
+Orta|Medium|Средняя
+Aşağı|Low|Низкая
+Sinə + triceps|Chest + triceps|Грудь + трицепс
+Sinə və arxa qol əzələləri|Chest and triceps|Грудь и трицепс
+Kürək + biceps|Back + biceps|Спина + бицепс
+Kürək və ön qol əzələləri|Back and biceps|Спина и бицепс
+Kardio + qarın|Cardio + abs|Кардио + пресс
+Ürək-damar dözümlülüyü və core|Cardiovascular endurance and core|Сердечно-сосудистая выносливость и кор
+Çiyin + trapez|Shoulders + traps|Плечи + трапеции
+Ön, yan və arxa deltoidlər|Front, side and rear delts|Передние, боковые и задние дельты
+Biceps + triceps|Biceps + triceps|Бицепс + трицепс
+Ön və arxa qol əzələləri|Biceps and triceps|Бицепс и трицепс
+Ayaq + baldır|Legs + calves|Ноги + икры
+Quadriceps, hamstring, glute və baldır|Quads, hamstrings, glutes and calves|Квадрицепсы, бицепс бедра, ягодицы и икры
+İstirahət + bərpa|Rest + recovery|Отдых + восстановление
+Yüngül hərəkət və elastiklik|Light movement and mobility|Лёгкое движение и подвижность
+Bütün bədən + yüngül kardio|Full body + light cardio|Всё тело + лёгкое кардио
+Böyük əzələ qrupları və ümumi aktivlik|Major muscle groups and overall activity|Крупные группы мышц и общая активность
+Aşağı təsirli dözümlülük məşqi|Low-impact endurance training|Низкоинтенсивная кардиотренировка
+Bütün bədən + güc|Full body + strength|Всё тело + сила
+Əsas əzələ qruplarına nəzarətli yük|Controlled load on major muscle groups|Контролируемая нагрузка на основные группы мышц
+Aktiv bərpa|Active recovery|Активное восстановление
+Bütün bədən + kardio|Full body + cardio|Всё тело + кардио
+Güc və dözümlülüyün birləşməsi|Strength and endurance combined|Сочетание силы и выносливости
+Uzun yeriş|Long walk|Длинная прогулка
+Davamlı, aşağı təsirli kardio|Steady, low-impact cardio|Стабильное кардио низкой интенсивности
+İstirahət|Rest|Отдых
+Bərpa və yuxu|Recovery and sleep|Восстановление и сон
+PUSH|PUSH|ЖИМ
+PULL|PULL|ТЯГА
+SHOULDERS|SHOULDERS|ПЛЕЧИ
+ARMS|ARMS|РУКИ
+LEGS|LEGS|НОГИ
+RECOVERY|RECOVERY|ВОССТАНОВЛЕНИЕ
+FULL BODY|FULL BODY|ВСЁ ТЕЛО
+ACTIVE|ACTIVE|АКТИВНОСТЬ
+REST|REST|ОТДЫХ
+CARDIO|CARDIO|КАРДИО
+Kürək + biceps|Back + biceps|Спина + бицепс
+Kardio + qarın|Cardio + abs|Кардио + пресс
+Çiyin + trapez|Shoulders + traps|Плечи + трапеции
+Biceps + triceps|Biceps + triceps|Бицепс + трицепс
+Ayaq + baldır|Legs + calves|Ноги + икры
+Bağla|Close|Закрыть
+Giriş|Log in|Вход
+Qeydiyyat|Sign up|Регистрация
+Şifrə (ən azı 6 simvol)|Password (min. 6 characters)|Пароль (мин. 6 символов)
+Daxil ol|Log in|Войти
+Hesab yarat|Create account|Создать аккаунт
+Çıxış|Log out|Выйти
+Dil|Language|Язык
+Pulsuz həftə bitib. Davam etmək üçün Premium alın.|Your free week is over. Get Premium to continue.|Бесплатная неделя закончилась. Купите Premium.
+E-poçt və ya şifrə səhvdir.|Wrong email or password.|Неверная почта или пароль.`.split("\n").map(r=>r.split("|"));
+const dict=new Map(rows.map(r=>[r[0].toLocaleLowerCase("az"),lang==="en"?r[1]:lang==="ru"?r[2]:r[0]]));
+function t(key){const v=dict.get(key.trim().toLocaleLowerCase("az"));return v===undefined?key:v;}
+function tLabel(label){return label.split(" · ").map(p=>/^\d/.test(p)?p.replace(/GÜN/,t("GÜN")):t(p)).join(" · ");}
+function tSummaryItem(s){const i=s.indexOf(" ");return i<0?s:s.slice(0,i+1)+s.slice(i+1).replace(/dəq\b/,t("dəq")).replace(/hərəkət\b/,t("hərəkət")).replace(/blok\b/,t("blok")).replace(/Orta-yüksək|Orta|Aşağı-orta|Aşağı/,m=>t(m));}
 function isPremium(){return localStorage.getItem("vyron-premium-test")==="1";}
 let toastTimer;
 function trialOver(){let t=Number(localStorage.getItem("vyron-trial-start"));if(!t){t=Date.now();localStorage.setItem("vyron-trial-start",t);}return Date.now()-t>7*864e5;}
@@ -112,18 +274,18 @@ renderSportRecommendations();
 function renderExercises(){
  const days=currentWorkoutDays();selectedWorkoutDay=Math.min(selectedWorkoutDay,days.length-1);const day=days[selectedWorkoutDay];
  const strip=$("#weekStrip"),weekdays=chosenWeekdays();
- if(strip){strip.innerHTML=days.map((d,i)=>`<button class="day-chip ${i===selectedWorkoutDay?"active":""}" data-day="${i}"><b>${weekShort[weekdays[i]]}</b><small>${d.title}</small></button>`).join("");}
- const summaryText=$("#weeklyPlanSummary");if(summaryText)summaryText.textContent=`Həftədə ${days.length} məşq · seçilmiş günlər: ${weekdays.map(i=>weekShort[i]).join(", ")}`;
- $("#workoutDayLabel").textContent=day.label;$("#workoutDayTitle").textContent=day.title;$("#workoutDayDesc").textContent=day.desc;$("#workoutDayType").textContent=day.type;
- $("#workoutSummary").innerHTML=day.summary.map(x=>`<span>${x}</span>`).join("");
+ if(strip){strip.innerHTML=days.map((d,i)=>`<button class="day-chip ${i===selectedWorkoutDay?"active":""}" data-day="${i}"><b>${weekShort[weekdays[i]]}</b><small>${t(d.title)}</small></button>`).join("");}
+ const summaryText=$("#weeklyPlanSummary");if(summaryText)summaryText.textContent=`${t("Həftədə")} ${days.length} ${t("məşq")} · ${t("seçilmiş günlər")}: `+weekdays.map(i=>t(weekShort[i])).join(", ");
+ $("#workoutDayLabel").textContent=tLabel(day.label);$("#workoutDayTitle").textContent=t(day.title);$("#workoutDayDesc").textContent=t(day.desc);$("#workoutDayType").textContent=t(day.type);
+ $("#workoutSummary").innerHTML=day.summary.map(x=>`<span>${tSummaryItem(x)}</span>`).join("");
  const list=$("#exerciseList");list.innerHTML="";const done=checked[selectedWorkoutDay]||[];
- day.items.forEach((e,i)=>{const row=document.createElement("div");row.className="exercise";const exerciseName=isPremium()?(JSON.parse(localStorage.getItem("vyron-exercise-alternatives")||"{}")[e[0]]||e[0]):e[0];const estimate=suggestedWorkingLoad(exerciseName);const saved=personalLoads[exerciseName];const initial=saved!==undefined?saved:(estimate?Number((estimate.match(/[0-9]+(?:[.,][0-9]+)?/)||[])[0]?.replace(",",".")):"");const perHand=["Incline Dumbbell Press","Chest-Supported Row","Dumbbell Curl","Seated Shoulder Press","Dumbbell Shoulder Press","Dumbbell Lateral Raise","Dumbbell Shrug","Hammer Curl","Dumbbell Romanian Deadlift","Step-up"].includes(exerciseName);row.innerHTML=`<div class="num">${String(i+1).padStart(2,"0")}</div><div class="exercise-main"><button type="button" class="exercise-info"><b>${exerciseName} <span class="detail-hint">ⓘ</span></b><small>${e[2]} · ${e[1]} · Ətraflı bax</small></button><label class="alternative-entry">Alternativ hərəkət<select class="exercise-alternative">${alternativesFor(e[0]).map(n=>`<option value="${n}" ${n===exerciseName?"selected":""}>${n===e[0]? "Əsas hərəkət: ":""}${n}</option>`).join("")}</select></label><label class="load-entry">İşçi çəki ${perHand?"(hər əl)":""} · kq<input class="personal-load-input" type="number" min="0" max="500" step="0.5" inputmode="decimal" placeholder="${estimate?estimate.replace("İlkin təxmin: ","").replace(" kg / əl","").replace(" kg",""):"Çəkini daxil et"}" value="${initial}"></label><div class="load-adjust"><button type="button" class="load-down" aria-label="Çəkini azalt">−</button><button type="button" class="load-up" aria-label="Çəkini artır">+</button><small>0.5 kq addım</small></div><small class="load-hint">${saved!==undefined?"Sənin qeyd etdiyin çəki":(estimate||"İlk setdə yüngül çəkidən başla")}</small></div><input type="checkbox" ${done.includes(i)?"checked":""} aria-label="${exerciseName} tamamlandı">`;row.querySelector(".exercise-info").addEventListener("click",()=>openExerciseGuide(exerciseName,e[2]));
+ day.items.forEach((e,i)=>{const row=document.createElement("div");row.className="exercise";const exerciseName=isPremium()?(JSON.parse(localStorage.getItem("vyron-exercise-alternatives")||"{}")[e[0]]||e[0]):e[0];const estimate=suggestedWorkingLoad(exerciseName);const saved=personalLoads[exerciseName];const initial=saved!==undefined?saved:(estimate?Number((estimate.match(/[0-9]+(?:[.,][0-9]+)?/)||[])[0]?.replace(",",".")):"");const perHand=["Incline Dumbbell Press","Chest-Supported Row","Dumbbell Curl","Seated Shoulder Press","Dumbbell Shoulder Press","Dumbbell Lateral Raise","Dumbbell Shrug","Hammer Curl","Dumbbell Romanian Deadlift","Step-up"].includes(exerciseName);row.innerHTML=`<div class="num">${String(i+1).padStart(2,"0")}</div><div class="exercise-main"><button type="button" class="exercise-info"><b>${exerciseName} <span class="detail-hint">ⓘ</span></b><small>${e[2]} · ${e[1]} · Ətraflı bax</small></button><label class="alternative-entry">Alternativ hərəkət<select class="exercise-alternative">${alternativesFor(e[0]).map(n=>`<option value="${n}" ${n===exerciseName?"selected":""}>${n===e[0]? "Əsas hərəkət: ":""}${n}</option>`).join("")}</select></label><div class="load-entry"><span>${t("İşçi çəki")}${perHand?" "+t("(hər əl)"):""} · kg</span><label class="load-row"><input class="personal-load-input" type="number" min="0" max="500" step="0.5" inputmode="decimal" placeholder="${estimate?estimate.replace("İlkin təxmin: ","").replace(" kg / əl","").replace(" kg",""):"kg"}" value="${initial}"></label></div><div class="load-adjust"><button type="button" class="load-down" aria-label="Çəkini azalt">−</button><button type="button" class="load-up" aria-label="Çəkini artır">+</button><small>0.5 kq addım</small></div><small class="load-hint">${saved!==undefined?"Sənin qeyd etdiyin çəki":(estimate||"İlk setdə yüngül çəkidən başla")}</small></div><input type="checkbox" ${done.includes(i)?"checked":""} aria-label="${exerciseName} tamamlandı">`;row.querySelector(".exercise-info").addEventListener("click",()=>openExerciseGuide(exerciseName,e[2]));
  row.querySelector(".exercise-alternative").addEventListener("change",ev=>{if(!isPremium()){ev.target.value=e[0];openPremium();return;}const chosen=JSON.parse(localStorage.getItem("vyron-exercise-alternatives")||"{}");if(ev.target.value===e[0])delete chosen[e[0]];else chosen[e[0]]=ev.target.value;localStorage.setItem("vyron-exercise-alternatives",JSON.stringify(chosen));renderExercises();});row.querySelector(".personal-load-input").addEventListener("change",ev=>{const v=ev.target.value.trim();if(v==="")delete personalLoads[exerciseName];else personalLoads[exerciseName]=Number(v);localStorage.setItem("vyron-personal-loads",JSON.stringify(personalLoads));const hint=row.querySelector(".load-hint");hint.textContent=v===""?(estimate||"İlk setdə yüngül çəkidən başla"):"Sənin qeyd etdiyin çəki yadda saxlanıldı";});
  const loadInput=row.querySelector(".personal-load-input");
  const saveLoad=()=>{const val=loadInput.value.trim();if(val==="")delete personalLoads[exerciseName];else personalLoads[exerciseName]=Math.max(0,Number(val));localStorage.setItem("vyron-personal-loads",JSON.stringify(personalLoads));row.querySelector(".load-hint").textContent=val===""?(estimate||"İlk setdə yüngül çəkidən başla"):"Fərdi işçi çəki yadda saxlanıldı ✓";};
  row.querySelector(".load-down").addEventListener("click",()=>{loadInput.value=Math.max(0,(Number(loadInput.value)||0)-0.5).toFixed(1);saveLoad();});
  row.querySelector(".load-up").addEventListener("click",()=>{loadInput.value=((Number(loadInput.value)||0)+0.5).toFixed(1);saveLoad();});
-row.querySelector('input[type="checkbox"]').addEventListener("change",ev=>{const current=checked[selectedWorkoutDay]||[];checked[selectedWorkoutDay]=ev.target.checked?[...current,i]:current.filter(x=>x!==i);localStorage.setItem("fitai-checks-by-day",JSON.stringify(checked));updateProgress();updateHomeDashboard()});if(!isPremium()){row.querySelectorAll(".personal-load-input,.load-down,.load-up").forEach(x=>x.disabled=true);row.querySelector(".load-hint").textContent="🔒 Çəkini yadda saxlamaq Premium-dadır"+(estimate?" · "+estimate:"");}list.append(row)});
+row.querySelector('input[type="checkbox"]').addEventListener("change",ev=>{const current=checked[selectedWorkoutDay]||[];checked[selectedWorkoutDay]=ev.target.checked?[...current,i]:current.filter(x=>x!==i);localStorage.setItem("fitai-checks-by-day",JSON.stringify(checked));updateProgress();updateHomeDashboard()});if(!isPremium()){row.querySelectorAll(".personal-load-input,.load-down,.load-up").forEach(x=>x.disabled=true);row.querySelector(".load-hint").textContent=t("🔒 Çəkini yadda saxlamaq Premium-dadır")+(estimate?" · "+estimate:"");}list.append(row)});
  const note=$("#cardioNote");if(day.note){note.hidden=false;note.textContent=day.note}else{note.hidden=true;note.textContent=""}updateProgress();
  if(workoutLocked())list.innerHTML='<p class="muted">Pulsuz həftə bitib. Davam etmək üçün Premium alın.</p><button type="button" class="primary full" data-premium>Premium · $1.99</button>';
 }
@@ -133,7 +295,7 @@ function renderWeekdayPicker(){
  const host=$("#weekdayPicker");if(!host)return;
  const count=weeklyFrequency(),selected=chosenWeekdays();
  $("#weeklyFrequency").value=String(count);
- host.innerHTML=weekNames.map((name,i)=>`<label class="weekday-option"><input type="checkbox" value="${i}" ${selected.includes(i)?"checked":""}><span><b>${weekShort[i]}</b><small>${name}</small></span></label>`).join("");
+ host.innerHTML=weekNames.map((name,i)=>`<label class="weekday-option"><input type="checkbox" value="${i}" ${selected.includes(i)?"checked":""}><span><b>${t(weekShort[i])}</b><small>${t(name)}</small></span></label>`).join("");
 }
 renderWeekdayPicker();
 $("#weeklyFrequency")?.addEventListener("change",()=>{
@@ -233,6 +395,24 @@ $("#foodLogList")?.addEventListener("click",e=>{
  const entries=readTodayFood();entries.splice(Number(b.dataset.removeMeal),1);localStorage.setItem(todayFoodKey(),JSON.stringify(entries));updateFoodLogUI();
 });
 $("#clearFoodLog")?.addEventListener("click",()=>{localStorage.removeItem(todayFoodKey());updateFoodLogUI();toast("Bugünkü qida qeydləri silindi.");});
+$("#downloadPdfBtn")?.addEventListener("click",()=>{
+ if(!window.jspdf){toast(t("PDF kitabxanası yüklənmədi, internetini yoxla."));return;}
+ const {jsPDF}=window.jspdf,doc=new jsPDF(),p=getProfile(),foods=readTodayFood();
+ const day=currentWorkoutDays()[selectedWorkoutDay],done=(checked[selectedWorkoutDay]||[]).length,total=day.items.length;
+ const goal=Math.round(Number(p?.weight||75)*33);
+ let y=18;const line=(txt,size=11,bold=false,gap=7)=>{doc.setFontSize(size);doc.setFont(undefined,bold?"bold":"normal");doc.text(String(txt),14,y);y+=gap;};
+ line(`VYRON — ${t("Günün hesabatı")||"Daily report"}`,16,true,10);
+ line((()=>{const dd=new Date(),mm={'az': ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avqust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr'], 'en': ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], 'ru': ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря']};return dd.getDate()+" "+mm[lang][dd.getMonth()]+" "+dd.getFullYear();})(),10,false,10);
+ line(t("Su qəbulu")+`: ${(waterMl/1000).toFixed(2)} / ${(goal/1000).toFixed(1)} L`,12,true,8);
+ line(t("Qida")+":",12,true,7);
+ if(!foods.length)line("— "+(lang==="en"?"No meals logged":lang==="ru"?"Нет записей":"Qeyd yoxdur"),10,false,7);
+ foods.forEach(f=>{line(`${f.type} (${f.time}) — ${f.cal} kcal · P${f.protein} K${f.carbs} Y${f.fat}`,10,false,6);});
+ const totals=foods.reduce((a,f)=>({cal:a.cal+Number(f.cal||0),p:a.p+Number(f.protein||0),c:a.c+Number(f.carbs||0),fat:a.fat+Number(f.fat||0)}),{cal:0,p:0,c:0,fat:0});
+ y+=2;line((lang==="en"?"Total":lang==="ru"?"Итого":"Cəmi")+`: ${totals.cal} kcal · P${totals.p} K${totals.c} Y${totals.fat}`,10,true,10);
+ line(t("Məşq planı")+`: ${t(day.title)} (${done}/${total} ${t("tamamlandı")})`,12,true,7);
+ day.items.forEach((e,i)=>{const nm=isPremium()?(JSON.parse(localStorage.getItem("vyron-exercise-alternatives")||"{}")[e[0]]||e[0]):e[0];const ld=personalLoads[nm];line(`${checked[selectedWorkoutDay]?.includes(i)?"✓":"○"} ${nm} — ${e[1]}${ld?` · ${ld} kg`:""}`,10,false,6);});
+ doc.save(`vyron-${localDateKey()}.pdf`);
+});
 function updateHomeDashboard(){
  const p=getProfile(),days=currentWorkoutDays(),weekdays=chosenWeekdays(),today=(new Date().getDay()+6)%7,idx=weekdays.indexOf(today);
  const plan=idx>=0?days[idx]:null;
@@ -344,6 +524,23 @@ function closeExerciseGuide(){$("#exerciseModal").hidden=true;document.body.clas
 $$("[data-close-exercise]").forEach(x=>x.addEventListener("click",closeExerciseGuide));
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#exerciseModal").hidden)closeExerciseGuide();});
 
+function buildDailyReport(){
+ const p=getProfile()||{};const t=p?calculateTargets(p):null;const d=currentWorkoutDays()[selectedWorkoutDay];
+ const done=checked[selectedWorkoutDay]||[];
+ const exRows=(d?.items||[]).map((e,i)=>{const alt=JSON.parse(localStorage.getItem("vyron-exercise-alternatives")||"{}")[e[0]]||e[0];const loads=JSON.parse(localStorage.getItem("vyron-personal-loads")||"{}");const load=loads[alt];
+  return `<tr><td>${i+1}</td><td>${alt}</td><td>${e[2]}</td><td>${load!==undefined?load+" kq":"—"}</td><td>${done.includes(i)?"✓":"—"}</td></tr>`;}).join("");
+ const meals=readTodayFood();
+ const mealTotals=meals.reduce((a,x)=>({cal:a.cal+x.cal,protein:a.protein+x.protein,carbs:a.carbs+x.carbs,fat:a.fat+x.fat}),{cal:0,protein:0,carbs:0,fat:0});
+ const mealRows=meals.map(m=>`<tr><td>${m.time||""}</td><td>${m.type||m.name||""}</td><td>${m.cal} kcal</td><td>B ${m.protein}q · K ${m.carbs}q · Y ${m.fat}q</td></tr>`).join("")||"<tr><td colspan=4>Bu gün üçün qida qeydi yoxdur</td></tr>";
+ const water=waterMl||0;
+ return `<h1>VYRON · Günlük hesabat</h1><p>${new Date().toLocaleDateString("az")}${p.name?" · "+p.name:""}</p>
+ <h2>Qidalanma</h2><p>Qəbul edilən: ${mealTotals.cal} kcal · B ${mealTotals.protein}q · Y ${mealTotals.fat}q · K ${mealTotals.carbs}q</p>
+ <p>Hədəf: ${t?Math.round(t.calories)+" kcal · B "+Math.round(t.protein)+"q · Y "+Math.round(t.fat)+"q · K "+Math.round(t.carbs)+"q":"—"}</p>
+ <table>${mealRows}</table>
+ <h2>Su qəbulu</h2><p>${water} ml${t?.water?(" / "+t.water+" ml"):""}</p>
+ <h2>Məşq — ${d?.title||""}</h2><table><tr><th>#</th><th>Hərəkət</th><th>Set×Təkrar</th><th>İşçi çəki</th><th>Tamamlandı</th></tr>${exRows||"<tr><td colspan=5>Bugün üçün hərəkət yoxdur</td></tr>"}</table>`;
+}
+function downloadDailyPdf(){document.getElementById("printReport").innerHTML=buildDailyReport();document.title="VYRON-hesabat-"+localDateKey();window.print();}
 function openPremium(){$("#premiumModal").hidden=false;document.body.classList.add("modal-open");}
 function closePremium(){$("#premiumModal").hidden=true;document.body.classList.remove("modal-open");}
 document.addEventListener("click",e=>{if(e.target.closest("[data-premium]"))openPremium();if(e.target.closest("[data-close-premium]"))closePremium();});
@@ -352,89 +549,16 @@ $("#restorePremium").addEventListener("click",()=>toast("Bərpa mağaza versiyas
 $("#finishWorkout").addEventListener("click",()=>{if(workoutLocked()){openPremium();return;}checked[selectedWorkoutDay]=currentWorkoutDays()[selectedWorkoutDay].items.map((_,i)=>i);localStorage.setItem("fitai-checks-by-day",JSON.stringify(checked));renderExercises();updateHomeDashboard();toast("Məşq tamamlandı ✓");});
 
 (()=>{
-const lang=localStorage.getItem("vyron-lang")||"az";
-const rows=`Əsas|Home|Главная
-Məşq|Workout|Тренировка
-Qida|Food|Питание
-Profil|Profile|Профиль
-Profilim|My profile|Мой профиль
-Qidalanma|Nutrition|Питание
-Məşq planı|Workout plan|План тренировок
-Ad|First name|Имя
-Soyad|Last name|Фамилия
-E-poçt|Email|Эл. почта
-Telefon nömrəsi|Phone|Телефон
-Yaş|Age|Возраст
-Boy (sm)|Height (cm)|Рост (см)
-Çəki (kq)|Weight (kg)|Вес (кг)
-Cins|Sex|Пол
-Kişi|Male|Мужской
-Qadın|Female|Женский
-Aktivlik səviyyəsi|Activity level|Уровень активности
-Gündəlik aktivlik|Daily activity|Активность
-Əsas məqsəd|Main goal|Главная цель
-Arıqlamaq|Lose weight|Похудеть
-Bədən yığmaq|Build muscle|Набрать мышцы
-Formada qalmaq|Stay fit|Держать форму
-Məqsədin nədir?|What is your goal?|Какая у вас цель?
-Məşq təcrübəsi|Training experience|Опыт тренировок
-Mənim planımı hazırla|Create my plan|Составить мой план
-Məlumatları yadda saxla|Save|Сохранить
-Bugünkü plan|Today's plan|План на сегодня
-Məşq planına keç|Go to workout|К тренировке
-Gündəlik göstəricilər|Daily stats|Показатели за день
-Qəbul edilən kalori|Calories eaten|Калории
-Su qəbulu|Water|Вода
-Son qeyd edilən çəki|Last weight|Последний вес
-Həftəlik məşq hədəfi|Weekly goal|Цель недели
-Həftəlik məşq sayı|Workouts per week|Тренировок в неделю
-3 gün|3 days|3 дня
-4 gün|4 days|4 дня
-5 gün|5 days|5 дней
-Həftəlik planı yadda saxla|Save weekly plan|Сохранить план
-Günün məşqini tamamla|Finish workout|Завершить тренировку
-Protein / gün|Protein / day|Белок / день
-Karbohidrat / gün|Carbs / day|Углеводы / день
-Yağ / gün|Fat / day|Жиры / день
-Qidanı gündəliyə əlavə et|Add meal|Добавить еду
-Səhər yeməyi|Breakfast|Завтрак
-Nahar|Lunch|Обед
-Şam yeməyi|Dinner|Ужин
-Ara yemək|Snack|Перекус
-Alışı bərpa et|Restore purchase|Восстановить покупку
-Premium-u aç (test)|Unlock Premium (test)|Открыть Premium (тест)
-Birdəfəlik ödəniş.|One-time payment.|Разовый платёж.
-Test rejimi: real ödəniş alınmır.|Test mode: no real charge.|Тестовый режим: деньги не списываются.
-3, 4 və 5 günlük planlar|3, 4 and 5-day plans|Планы на 3, 4 и 5 дней
-Alternativ hərəkətlər|Alternative exercises|Альтернативные упражнения
-Gündəlik menyu|Daily menu|Меню на день
-İşçi çəkilərin yadda saxlanması|Saved working weights|Сохранение рабочих весов
-Sinə + triceps|Chest + triceps|Грудь + трицепс
-Kürək + biceps|Back + biceps|Спина + бицепс
-Kardio + qarın|Cardio + abs|Кардио + пресс
-Çiyin + trapez|Shoulders + traps|Плечи + трапеции
-Biceps + triceps|Biceps + triceps|Бицепс + трицепс
-Ayaq + baldır|Legs + calves|Ноги + икры
-Bağla|Close|Закрыть
-Giriş|Log in|Вход
-Qeydiyyat|Sign up|Регистрация
-Şifrə (ən azı 6 simvol)|Password (min. 6 characters)|Пароль (мин. 6 символов)
-Daxil ol|Log in|Войти
-Hesab yarat|Create account|Создать аккаунт
-Çıxış|Log out|Выйти
-Dil|Language|Язык
-Pulsuz həftə bitib. Davam etmək üçün Premium alın.|Your free week is over. Get Premium to continue.|Бесплатная неделя закончилась. Купите Premium.
-E-poçt və ya şifrə səhvdir.|Wrong email or password.|Неверная почта или пароль.`.split("\n").map(r=>r.split("|"));
-const dict=new Map(rows.map(r=>[r[0].toLocaleLowerCase("az"),lang==="en"?r[1]:r[2]]));
+
 const tr=s=>dict.get(s.trim().toLocaleLowerCase("az"));
 function walk(n){
  if(n.nodeType===3){const v=tr(n.nodeValue);if(v&&v!==n.nodeValue.trim())n.nodeValue=v;return;}
  if(n.nodeType===1&&!["SCRIPT","STYLE"].includes(n.tagName))n.childNodes.forEach(walk);
 }
 // giriş ekranı (hesab yalnız bu cihazda saxlanılır)
-const box=document.createElement("div");box.className="onboarding-backdrop";box.style.zIndex=30;
+const box=document.createElement("div");box.className="auth-backdrop";box.style.zIndex=40;
 const hasUser=!!localStorage.getItem("vyron-user");
-box.innerHTML=`<form class="onboarding-card profile-card"><h1>${hasUser?"Giriş":"Qeydiyyat"}</h1>
+box.innerHTML=`<form class="auth-card profile-card"><h1>${hasUser?"Giriş":"Qeydiyyat"}</h1>
 <label>E-poçt<input type="email" name="mail" required></label>
 <label>Şifrə (ən azı 6 simvol)<input type="password" name="pass" minlength="6" required></label>
 ${hasUser?"":'<label>Cins<select name="sex" required><option value="" disabled selected>—</option><option value="female">Qadın</option><option value="male">Kişi</option></select></label>'}

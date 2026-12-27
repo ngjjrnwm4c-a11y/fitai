@@ -67,6 +67,7 @@
         <article class="metric"><div class="metric-icon green">⚖</div><b id="homeWeight">— kg</b><p>Son qeyd edilən çəki</p></article>
       </div>
       <article class="home-progress-card"><div><b>Həftəlik məşq hədəfi</b><span id="homeWorkoutProgress">0 / 3 məşq</span></div><div class="bar"><i id="homeWorkoutBar" style="width:0%"></i></div><small id="homeWorkoutHint">Məşq günlərini profilinə uyğun seç.</small></article>
+      <button type="button" class="secondary full" id="downloadPdfBtn">📄 Günün hesabatını PDF et</button>
 
     </section>
 
@@ -172,7 +173,7 @@
       <p class="footnote">Məlumatlar bu cihazın brauzer yaddaşında saxlanılır. Tibbi qərarlar üçün istifadə edilməməlidir.</p>
     </section>
 
-    <footer class="creator-credit">CREATED BY <strong>SADIQ B.</strong> · v11</footer>
+    <footer class="creator-credit">CREATED BY <strong>SADIQ B.</strong> · v13</footer>
 
     <nav class="bottom-nav">
       <button class="nav-item active" data-tab="home"><span>⌂</span>Əsas</button>
@@ -193,6 +194,7 @@
       <button type="button" class="primary full" data-close-exercise>Bağla</button>
     </article>
   </div>
+  <div id="printReport" class="print-only"></div>
   <div id="premiumModal" class="exercise-modal" hidden>
     <div class="exercise-modal-backdrop" data-close-premium></div>
     <article class="exercise-modal-card">
@@ -206,6 +208,7 @@
     </article>
   </div>
   <div id="toast" class="toast" role="status"></div>
-  <script src="app.js?v=11"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>
